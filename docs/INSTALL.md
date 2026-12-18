@@ -7,11 +7,36 @@
 - 插件源码目录：`dsh-work-narrator/`（含运行时依赖 `node_modules`，可直接被当前 profile 链接）；
 - 可安装发布包：`dsh-work-narrator-1.0.0.tgz`（由 `pnpm pack` 生成，不包含 `node_modules`，依赖由 DSH 的包管理器按清单安装）。
 
-两者都遵循 DSH 的插件授权机制。推荐普通用户使用 `.tgz`；开发者使用目录便于修改和重载。
+两者都遵循 DSH 的插件授权机制。推荐普通用户直接在 DSH 的 **添加插件** 输入框中填写仓库地址；离线或无法访问 GitHub 时使用 `.tgz`；开发者使用目录便于修改和重载。
 
-当前本机 profile 已实际改为从 `dsh-work-narrator-1.0.0.tgz` 安装，并确认 Host 配置条目、Client 状态栏槽位和设置页槽位恢复 active。
+当前本机 profile 最终通过 GitHub 仓库地址安装，依赖记录为 `github:wxnlP/dsh-work-narrator`；Host 配置条目、Client 状态栏槽位和设置页槽位均 active。此前也验证了 `dsh-work-narrator-1.0.0.tgz` 安装方式。
 
-## 从 GitHub Release 获取（其他设备）
+## 方式一：在添加插件框输入 GitHub 仓库地址（推荐）
+
+1. 打开 **Plugins（插件）→ 添加插件**。
+2. 在输入框填写：
+
+   ```text
+   https://github.com/wxnlP/dsh-work-narrator
+   ```
+
+3. 点击 **安装**，按 DSH 授权提示确认。
+4. 在插件列表中启用 **工作旁白**。
+
+DSH 的安装规格解析器会把该 URL 识别为 Git 插件源，读取仓库根目录的 `package.json`，再按其中的 `dsh.bundle.patch` 与依赖完成安装；不需要预先下载 `.tgz`。
+
+通过工具安装时对应如下：
+
+```json
+{
+  "action": "install_bundle",
+  "target": "https://github.com/wxnlP/dsh-work-narrator"
+}
+```
+
+本机已经实测：移除现装插件后，用这个 URL 重新安装，返回 `application: applied`，profile 依赖记录为 `github:wxnlP/dsh-work-narrator`，配置条目与槽位恢复 active。
+
+## 方式二：从 GitHub Release 下载安装包
 
 仓库：<https://github.com/wxnlP/dsh-work-narrator>  
 Release：<https://github.com/wxnlP/dsh-work-narrator/releases/latest>
@@ -21,7 +46,7 @@ curl -L -o dsh-work-narrator-1.0.0.tgz \
   https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.0.0/dsh-work-narrator-1.0.0.tgz
 ```
 
-下载后，在 DSH 的 **Plugins（插件）→ 添加插件** 中选择该 `.tgz`，或把它的绝对路径作为 `plugin_manager` 的 `install_bundle.target`。安装包已声明依赖，由 DSH 的包管理器负责安装。
+下载后，在 DSH 的 **Plugins（插件）→ 添加插件** 中输入该 `.tgz` 的绝对路径，或把它的绝对路径作为 `plugin_manager` 的 `install_bundle.target`。安装包已声明依赖，由 DSH 的包管理器负责安装。
 
 如果从源码构建：
 
@@ -42,7 +67,7 @@ pnpm pack --pack-destination .
 ## 通过 DSH 插件管理器安装
 
 1. 打开 **Plugins（插件）→ 添加插件**。
-2. 选择 `dsh-work-narrator-1.0.0.tgz`，或把 `dsh-work-narrator/` 目录作为本地目录安装。
+2. 输入 `https://github.com/wxnlP/dsh-work-narrator`；或者输入下载后的 `.tgz` / `dsh-work-narrator/` 目录的绝对路径。
 3. 阅读并确认 DSH 的插件授权提示。
 4. 等待安装结束。查看管理器返回的 `application` 与 `warnings`，不要只看 pnpm 的退出码。
 5. 如插件行仍为停用，在插件列表中启用 **工作旁白**。

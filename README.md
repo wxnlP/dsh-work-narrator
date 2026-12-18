@@ -27,7 +27,32 @@
 
 ## 安装
 
-### 从 GitHub Release 安装（其他设备推荐）
+### 在 DSH 的“添加插件”中输入仓库地址（推荐）
+
+1. 在 DSH 中打开 **Plugins（插件）→ 添加插件**。
+2. 在输入框中填写：
+
+   ```text
+   https://github.com/wxnlP/dsh-work-narrator
+   ```
+
+3. 点击 **安装**，按 DSH 的授权提示确认。
+4. 安装完成后，在插件列表中启用 **工作旁白**。
+
+DSH 会把这个地址识别为 Git 插件源，自动读取仓库中的 `package.json` 并安装依赖，不需要先下载 `.tgz`。
+
+如果你的会话有 `plugin_manager` 工具，也可以使用同样的地址：
+
+```json
+{
+  "action": "install_bundle",
+  "target": "https://github.com/wxnlP/dsh-work-narrator"
+}
+```
+
+> 这是 GitHub 上的非官方插件源；DSH 提供“更新”提示的范围以官方插件为准。仓库有新提交后，需要先移除再从该地址重新安装才能升级。
+
+### 备用：从 GitHub Release 安装
 
 - 仓库：<https://github.com/wxnlP/dsh-work-narrator>
 - Release：<https://github.com/wxnlP/dsh-work-narrator/releases/latest>
@@ -40,7 +65,7 @@ curl -L -o dsh-work-narrator-1.0.0.tgz \
 ```
 
 1. 在 DSH 中打开 **Plugins（插件）→ 添加插件**。
-2. 选择刚下载的 `dsh-work-narrator-1.0.0.tgz`。
+2. 在输入框中填写刚下载的 `dsh-work-narrator-1.0.0.tgz` 绝对路径。
 3. 按 DSH 的授权提示确认安装；安装完成后在插件列表中启用 **工作旁白**。
 
 如果你的会话有 `plugin_manager` 工具，也可以用本地绝对路径作为安装目标的参数：

@@ -52,6 +52,7 @@ node --test test/*.test.mjs
   - 处理：在插件目录执行 `pnpm install --prod`，补齐已声明的 `zod` / `@deepseek-ai/schemastery`，重新启用同一行，返回 `application: applied`。
 - 管理器记录的后续操作包括 `Plugin enable include:work-narrator: applied` 和 `plugin.recovered`。未修改 DSH 安装目录或核心源码。
 - 发布包 `.tgz` 不携带 `node_modules`；依赖由 DSH 包管理器按 `package.json` 安装。已在当前 profile 实测：先移除本地目录链接，再用 `dsh-work-narrator-1.0.0.tgz` 安装，管理器返回 `application: applied`，profile 依赖记录为 tarball 路径，Host 配置条目再次为 `schema`，Client 槽位与设置页重新 active。
+- 也已实测在 DSH 的「添加插件」输入框对应流程中输入 GitHub 仓库地址：`https://github.com/wxnlP/dsh-work-narrator`。安装规格被识别为 Git 源，移除现装插件后重新安装返回 `application: applied`，profile 依赖记录为 `github:wxnlP/dsh-work-narrator`，配置条目与 Client 槽位恢复 active。
 
 ### 2.3 客户端槽位
 

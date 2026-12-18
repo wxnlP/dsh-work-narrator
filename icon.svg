@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 36 36" fill="none">
+  <defs>
+    <linearGradient id="wn-bubble" x1="7" y1="6" x2="27" y2="27" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#37C7D9" />
+      <stop offset="1" stop-color="#2F6BFF" />
+    </linearGradient>
+  </defs>
+  <path d="M9.4 6.8h17.2c2.43 0 4.4 1.97 4.4 4.4v10.2c0 2.43-1.97 4.4-4.4 4.4h-8.15L11.3 29.3c-.62.5-1.55.06-1.55-.74V25.8h-.35c-2.43 0-4.4-1.97-4.4-4.4V11.2c0-2.43 1.97-4.4 4.4-4.4Z" fill="url(#wn-bubble)" />
+  <rect x="11.8" y="14.7" width="2" height="5" rx="1" fill="#FFFFFF" />
+  <rect x="15.8" y="11.8" width="2" height="10.8" rx="1" fill="#FFFFFF" />
+  <rect x="19.8" y="13.5" width="2" height="7.2" rx="1" fill="#FFFFFF" />
+  <circle cx="27.6" cy="26.6" r="5.4" fill="#FFFFFF" stroke="#2F6BFF" stroke-width="1.8" />
+  <path d="M27.6 23.9v2.9l1.9 1.1" stroke="#2F6BFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

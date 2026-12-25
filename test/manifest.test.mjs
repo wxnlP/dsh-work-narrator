@@ -10,7 +10,7 @@ const pkg = JSON.parse(read('package.json'))
 
 test('manifest targets DSH 0.3.0-rc.3 and exposes runtime, client, locale and icon', () => {
   assert.equal(pkg.name, 'dsh-work-narrator')
-  assert.equal(pkg.version, '1.1.2')
+  assert.equal(pkg.version, '1.1.3')
   assert.equal(pkg.engines.dsh, '^0.3.0-rc.3')
   assert.equal(pkg.exports['.'], './index.js')
   assert.equal(pkg.exports['./client'], './client.js')

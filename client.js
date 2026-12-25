@@ -172,7 +172,7 @@ window.__ModuleLoader__.load({
       'settings.promptEnabled': '主动沟通',
       'settings.promptEnabledHint': '要求模型在复杂工作中用简短公开消息说明方向、发现、困难和下一步；不会要求展示内部推理。',
       'settings.statusBarEnabled': '工作状态栏',
-      'settings.statusBarEnabledHint': '在输入框下方显示状态点和「工作旁白」；点击后在右侧边栏查看阶段、进展、等待时间和带时间的历史。',
+      'settings.statusBarEnabledHint': '在输入框下方显示状态点、「工作旁白」、最新进展和等待/本轮用时；点击后在右侧边栏查看阶段、进展、等待时间和带时间的历史。',
       'settings.mode': '提醒模式',
       'settings.modeHint': '安静、标准和积极使用固定阈值；自定义可分别调整阈值。',
       'settings.modeHintValue': '当前阈值：{calls} 次工具调用 / {time} 秒无公开反馈 / 连续 {failures} 次失败；冷却 {cooldown} 秒。',
@@ -292,7 +292,7 @@ window.__ModuleLoader__.load({
       'settings.promptEnabled': 'Proactive communication',
       'settings.promptEnabledHint': 'Asks the model for brief public updates about direction, findings, blockers, and next steps. It never asks for hidden reasoning.',
       'settings.statusBarEnabled': 'Work status bar',
-      'settings.statusBarEnabledHint': 'Shows a status dot and Work Narrator below the composer. Click it to open phases, progress, wait time, and timestamped history in the right sidebar.',
+      'settings.statusBarEnabledHint': 'Shows a status dot, Work Narrator, latest progress, and wait/elapsed time below the composer. Click it to open phases, progress, wait time, and timestamped history in the right sidebar.',
       'settings.mode': 'Reminder mode',
       'settings.modeHint': 'Quiet, standard, and proactive use fixed thresholds; custom lets you tune each one.',
       'settings.modeHintValue': 'Current thresholds: {calls} tool calls / {time}s without public progress / {failures} consecutive failures; cooldown {cooldown}s.',
@@ -526,6 +526,9 @@ window.__ModuleLoader__.load({
       .wn-dot.wn-warn { background: var(--dsw-alias-state-warn-primary); }
       .wn-dot.wn-error { background: var(--dsw-alias-state-error-primary); }
       .wn-name { color: var(--dsw-alias-brand-primary); font-weight: 600; }
+      .wn-sep { flex: none; color: var(--dsw-alias-label-secondary); opacity: 0.55; }
+      .wn-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .wn-time { flex: none; color: var(--dsw-alias-label-secondary); }
       .wn-open-icon { flex: none; width: 14px; height: 14px; }
       .wn-tab-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
       .wn-glyph { flex: none; }
@@ -798,7 +801,8 @@ window.__ModuleLoader__.load({
         ...CLIENT_DEFAULTS,
         ...(settings || {}),
       }
-      const { active } = workView(state, running, now)
+      const view = workView(state, running, now)
+      const { active } = view
       const approvalPending = pending && pending.kind === 'approval'
       const phase = approvalPending ? 'waiting-approval' : (state ? state.phase : 'idle')
       const visible = Boolean(state && config.enabled && config.statusBarEnabled
@@ -844,6 +848,11 @@ window.__ModuleLoader__.load({
           },
           h('span', { className: `wn-dot wn-${phaseTone(phase)}`, 'aria-hidden': 'true' }),
           h('span', { className: 'wn-name' }, t('status.title')),
+          h('span', { className: 'wn-sep', 'aria-hidden': 'true' }, '·'),
+          h('span', { className: 'wn-text' }, compact),
+          h('span', { className: 'wn-time' }, active
+            ? t('status.waitShort', { duration: formatClock(view.waitingMs) })
+            : t('status.elapsedShort', { duration: formatClock(view.turnElapsedMs) })),
           h('svg', {
             className: 'wn-open-icon',
             viewBox: '0 0 16 16',

@@ -348,7 +348,7 @@ test('every literal UI label exists in both Chinese and English dictionaries', (
   }
 })
 
-test('composer dock shows only the status dot, name, and sidebar icon, and opens the tab on click', () => {
+test('composer dock shows name, latest progress, and time without the phase label', () => {
   const now = Date.now()
   const state = activeState(now)
   const {
@@ -358,13 +358,14 @@ test('composer dock shows only the status dot, name, and sidebar icon, and opens
   assert.ok(findClass(tree, 'wn-bar'))
   assert.ok(findClass(tree, 'wn-dot'))
   assert.ok(findClass(tree, 'wn-name'))
+  assert.ok(findClass(tree, 'wn-sep'))
+  assert.ok(findClass(tree, 'wn-text'))
+  assert.ok(findClass(tree, 'wn-time'))
   assert.ok(findClass(tree, 'wn-open-icon'))
   assert.equal(findClass(tree, 'wn-phase'), false)
-  assert.equal(findClass(tree, 'wn-text'), false)
-  assert.equal(findClass(tree, 'wn-time'), false)
   const bar = findNodeByClass(tree, 'wn-bar')
   assert.ok(bar)
-  assert.equal(collectText(bar).join(''), '工作旁白')
+  assert.equal(collectText(bar).join(''), '工作旁白·读取文件距上次进展 2:05')
   assert.equal(findClass(tree, 'wn-panel'), false)
   assert.equal(findClass(tree, 'wn-history'), false)
   assert.doesNotMatch(text, /自动摘要/)
@@ -420,8 +421,8 @@ test('two-minute silence shows a compact dock plus a detailed sidebar panel', ()
   const dock = renderDock(makeReactWithState([now]), state, { ...DEFAULT_CONFIG })
   const dockBar = findNodeByClass(dock.tree, 'wn-bar')
   assert.ok(dockBar)
-  assert.equal(collectText(dockBar).join(''), '工作旁白')
-  assert.doesNotMatch(collectText(dockBar).join(''), /距上次进展|读取文件|分析/)
+  assert.equal(collectText(dockBar).join(''), '工作旁白·读取文件距上次进展 2:05')
+  assert.doesNotMatch(collectText(dockBar).join(''), /分析/)
   assert.equal(findClass(dock.tree, 'wn-panel'), false)
 
   const panel = renderPanel(makeReactWithState([now, null]), state, { ...DEFAULT_CONFIG })

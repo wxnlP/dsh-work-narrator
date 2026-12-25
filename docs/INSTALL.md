@@ -5,7 +5,7 @@
 本交付同时提供：
 
 - 插件源码目录：`dsh-work-narrator/`（含运行时依赖 `node_modules`，可直接被当前 profile 链接）；
-- 可安装发布包：`dsh-work-narrator-1.1.2.tgz`（由 `pnpm pack` 生成，不包含 `node_modules`，依赖由 DSH 的包管理器按清单安装）。
+- 可安装发布包：`dsh-work-narrator-1.1.3.tgz`（由 `pnpm pack` 生成，不包含 `node_modules`，依赖由 DSH 的包管理器按清单安装）。
 
 两者都遵循 DSH 的插件授权机制。推荐普通用户直接在 DSH 的 **添加插件** 输入框中填写仓库地址；离线或无法访问 GitHub 时使用 `.tgz`；开发者使用目录便于修改和重载。
 
@@ -42,8 +42,8 @@ DSH 的安装规格解析器会把该 URL 识别为 Git 插件源，读取仓库
 Release：<https://github.com/wxnlP/dsh-work-narrator/releases/latest>
 
 ```bash
-curl -L -o dsh-work-narrator-1.1.2.tgz \
-  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.2/dsh-work-narrator-1.1.2.tgz
+curl -L -o dsh-work-narrator-1.1.3.tgz \
+  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.3/dsh-work-narrator-1.1.3.tgz
 ```
 
 下载后，在 DSH 的 **Plugins（插件）→ 添加插件** 中输入该 `.tgz` 的绝对路径，或把它的绝对路径作为 `plugin_manager` 的 `install_bundle.target`。安装包已声明依赖，由 DSH 的包管理器负责安装。
@@ -79,7 +79,7 @@ pnpm pack --pack-destination .
 ```json
 {
   "action": "install_bundle",
-  "target": "/absolute/path/to/dsh-work-narrator-1.1.2.tgz"
+  "target": "/absolute/path/to/dsh-work-narrator-1.1.3.tgz"
 }
 ```
 

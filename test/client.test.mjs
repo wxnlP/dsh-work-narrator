@@ -50,6 +50,10 @@ function makeContext() {
   const registered = []
   const dictionaries = {}
   const effects = []
+  const tabs = []
+  const openedTabs = []
+  const hiddenTabs = []
+  const activeTabs = []
   const ctx = {
     effect(fn) {
       const result = fn()
@@ -66,6 +70,9 @@ function makeContext() {
       register(namespace, value) {
         dictionaries[namespace] = value
         return () => {}
+      },
+      bind(namespace) {
+        return (key, params) => translate(dictionaries[namespace]?.zh ?? {}, key, params)
       },
     },
     configForms: {
@@ -88,6 +95,24 @@ function makeContext() {
     uiSession: {
       pendingInteractions: { getSnapshot: () => new Map(), subscribe: () => () => {} },
     },
+    sidebarRightTabs: {
+      register(definition) {
+        tabs.push(definition)
+        return () => {}
+      },
+    },
+    sidebarRight: {
+      openTab(kind) {
+        openedTabs.push(kind)
+        activeTabs.push({ id: `tab-${openedTabs.length}`, kind })
+      },
+      active() { return activeTabs[activeTabs.length - 1] },
+      hide(id) {
+        hiddenTabs.push(id)
+        const index = activeTabs.findIndex(tab => tab.id === id)
+        if (index >= 0) activeTabs.splice(index, 1)
+      },
+    },
     slots: {
       inject(name, callback) {
         callback()
@@ -99,7 +124,9 @@ function makeContext() {
       },
     },
   }
-  return { ctx, registered, dictionaries, effects }
+  return {
+    ctx, registered, dictionaries, effects, tabs, openedTabs, hiddenTabs,
+  }
 }
 
 function findClass(node, className) {
@@ -109,6 +136,25 @@ function findClass(node, className) {
   const props = node.props || {}
   if (typeof props.className === 'string' && props.className.split(/\s+/).includes(className)) return true
   return (node.children || []).some(child => findClass(child, className))
+}
+
+function findNodeByClass(node, className) {
+  if (node === null || node === undefined || typeof node !== 'object') return null
+  if (Array.isArray(node)) {
+    for (const item of node) {
+      const found = findNodeByClass(item, className)
+      if (found !== null) return found
+    }
+    return null
+  }
+  if (typeof node.type === 'function') return findNodeByClass(node.type(node.props), className)
+  const props = node.props || {}
+  if (typeof props.className === 'string' && props.className.split(/\s+/).includes(className)) return node
+  for (const child of node.children || []) {
+    const found = findNodeByClass(child, className)
+    if (found !== null) return found
+  }
+  return null
 }
 
 function interpolate(key, params) {
@@ -161,48 +207,101 @@ function makeReactWithState(states) {
   }
 }
 
-function renderDock(reactImpl, state, config) {
+function renderWithContext(reactImpl, state, config) {
   const module = capturedLoader.factory(name => {
     if (name === 'react') return reactImpl
     throw new Error(`Unexpected client require: ${name}`)
   })
-  const { ctx, registered, dictionaries } = makeContext()
+  const {
+    ctx, registered, dictionaries, tabs, openedTabs, hiddenTabs,
+  } = makeContext()
   module.apply(ctx)
+  return {
+    ctx, registered, dictionaries, tabs, openedTabs, hiddenTabs,
+  }
+}
+
+function renderDock(reactImpl, state, config) {
+  const {
+    registered, dictionaries, openedTabs, tabs, hiddenTabs,
+  } = renderWithContext(reactImpl, state, config)
   const dock = registered.find(entry => entry.options.name === 'conversation.composer.dock')
+  const injected = dock.options.inject('session-test')
   const tree = dock.component({
     sessionId: 'session-test',
     useProjection: () => state,
     useSession: selector => selector({ running: true }),
     useSettings: selector => selector({ value: config }),
     usePendingInteractions: selector => selector(new Map()),
+    openSidebar: injected.openSidebar,
+    collapseSidebarPanel: injected.collapseSidebarPanel,
     t: (key, params) => translate(dictionaries.workNarrator.zh, key, params),
   })
-  return { tree, text: collectText(tree).join(' ') }
+  return {
+    tree, text: collectText(tree).join(' '), openedTabs, tabs, hiddenTabs, registered, dictionaries,
+  }
+}
+
+function renderPanel(reactImpl, state, config, { visible = true } = {}) {
+  const {
+    registered, dictionaries, tabs, openedTabs,
+  } = renderWithContext(reactImpl, state, config)
+  const panel = registered.find(entry => entry.options.name === 'sidebar.right.pane.tab')
+  const tree = panel.component({
+    sessionId: 'session-test',
+    useProjection: () => state,
+    useSession: selector => selector({ running: true }),
+    useSettings: selector => selector({ value: config }),
+    useTabInfo: () => ({
+      sidebar: { expanded: true, fullscreen: false },
+      panel: { id: 'pane-test', isFloating: false },
+      tab: { visible },
+    }),
+    t: (key, params) => translate(dictionaries.workNarrator.zh, key, params),
+  })
+  return {
+    tree, text: collectText(tree).join(' '), tabs, openedTabs, registered, dictionaries,
+  }
 }
 
 test('client bundle loads as one lazy factory and uses the expected inject surface', () => {
   assert.equal(capturedLoader.id, 'dsh-work-narrator')
   assert.equal(typeof clientModule.apply, 'function')
-  assert.deepEqual(clientModule.inject, ['slots', 'locale', 'configForms', 'connection', 'uiSession'])
+  assert.deepEqual(clientModule.inject, [
+    'slots', 'locale', 'configForms', 'connection', 'uiSession',
+    'sidebarRightTabs', 'sidebarRight',
+  ])
 })
 
-test('client registers a native composer dock entry and a bundle settings page', () => {
-  const { ctx, registered, dictionaries } = makeContext()
+test('client registers the compact dock, right-sidebar tab, guide entry, and bundle settings page', () => {
+  const {
+    ctx, registered, dictionaries, tabs, openedTabs, hiddenTabs,
+  } = makeContext()
   clientModule.apply(ctx)
-  assert.equal(registered.length, 2)
+  assert.equal(registered.length, 4)
   const dock = registered.find(entry => entry.options.name === 'conversation.composer.dock')
   const settings = registered.find(entry => entry.options.name === 'plugins.bundle.config')
+  const panel = registered.find(entry => entry.options.name === 'sidebar.right.pane.tab')
+  const title = registered.find(entry => entry.options.name === 'sidebar.right.pane.tab.title')
   assert.ok(dock)
   assert.ok(settings)
+  assert.ok(panel)
+  assert.ok(title)
   assert.equal(dock.options.id, 'work-narrator')
   assert.equal(dock.options.order, 2)
   assert.equal(dock.options.locale, 'workNarrator')
   assert.equal(settings.options.key, 'dsh-work-narrator')
   assert.equal(settings.options.locale, 'workNarrator')
+  assert.equal(panel.options.key, 'dsh-work-narrator')
+  assert.equal(panel.options.locale, 'workNarrator')
+  assert.equal(title.options.key, 'dsh-work-narrator')
+  assert.equal(title.options.locale, 'workNarrator')
   assert.ok(dictionaries.workNarrator.zh)
   assert.ok(dictionaries.workNarrator.en)
   assert.equal(typeof dock.component, 'function')
   assert.equal(typeof settings.component, 'function')
+  assert.equal(typeof panel.component, 'function')
+  assert.equal(typeof title.component, 'function')
   const settingsInjected = settings.options.inject()
   assert.equal(typeof settingsInjected.save, 'function')
   assert.equal(typeof settingsInjected.reset, 'function')
@@ -211,6 +310,20 @@ test('client registers a native composer dock entry and a bundle settings page',
   const dockInjected = dock.options.inject('session-1')
   assert.ok(dockInjected.hooks.settings)
   assert.ok(dockInjected.hooks.pendingInteractions)
+  assert.equal(typeof dockInjected.openSidebar, 'function')
+  assert.equal(typeof dockInjected.collapseSidebarPanel, 'function')
+  dockInjected.openSidebar()
+  assert.deepEqual(openedTabs, ['work-narrator'])
+  dockInjected.collapseSidebarPanel()
+  assert.deepEqual(hiddenTabs, ['tab-1'])
+  assert.equal(tabs.length, 1)
+  assert.equal(tabs[0].id, 'dsh-work-narrator')
+  assert.equal(tabs[0].kind, 'work-narrator')
+  assert.equal(tabs[0].title(), '工作旁白')
+  assert.equal(tabs[0].guide[0].title(), '工作旁白')
+  assert.match(tabs[0].guide[0].description(), /工作状态摘要/)
+  const titleTree = title.component({ t: key => dictionaries.workNarrator.zh[key] ?? key })
+  assert.match(collectText(titleTree).join(''), /工作旁白/)
 })
 
 test('every literal UI label exists in both Chinese and English dictionaries', () => {
@@ -235,34 +348,30 @@ test('every literal UI label exists in both Chinese and English dictionaries', (
   }
 })
 
-test('composer dock renders a compact status and an expandable history panel', () => {
-  let state = foldWorkNarrator(createInitialState(), event('turn/start', { turn: 1 }, 1000, 1))
-  state = foldWorkNarrator(state, event('tool/call', {
-    turn: 1, step: 1, callId: 'c1', name: 'read', arguments: '{}',
-  }, 2000, 2))
-  state = foldWorkNarrator(state, event('tool/result', {
-    turn: 1, step: 1,
-    message: {
-      role: 'tool', id: 'r1', content: [{ type: 'text', text: 'ok' }],
-      source: { kind: 'tool', callId: 'c1' }, toolCallId: 'c1',
-    },
-  }, 2500, 3))
-  const { ctx, registered } = makeContext()
-  clientModule.apply(ctx)
-  const dock = registered.find(entry => entry.options.name === 'conversation.composer.dock')
-  const tree = dock.component({
-    sessionId: 'session-1',
-    useProjection: () => state,
-    useSession: selector => selector({ running: true }),
-    useSettings: selector => selector({ value: { ...DEFAULT_CONFIG } }),
-    usePendingInteractions: selector => selector(new Map()),
-    t: interpolate,
-  })
+test('composer dock renders only the compact status and opens the sidebar tab on click', () => {
+  const now = Date.now()
+  const state = activeState(now)
+  const {
+    tree, text, openedTabs,
+  } = renderDock(makeReactWithState([now]), state, { ...DEFAULT_CONFIG })
   assert.ok(findClass(tree, 'wn-root'))
   assert.ok(findClass(tree, 'wn-bar'))
   assert.ok(findClass(tree, 'wn-phase'))
   assert.ok(findClass(tree, 'wn-text'))
   assert.ok(findClass(tree, 'wn-time'))
+  assert.equal(findClass(tree, 'wn-panel'), false)
+  assert.equal(findClass(tree, 'wn-history'), false)
+  assert.doesNotMatch(text, /自动摘要/)
+  const bar = findNodeByClass(tree, 'wn-bar')
+  assert.ok(bar)
+  assert.match(bar.props['aria-label'], /右侧边栏/)
+  bar.props.onClick()
+  assert.deepEqual(openedTabs, ['work-narrator'])
+})
+
+test('bundle settings page still renders its full form', () => {
+  const { ctx, registered } = makeContext()
+  clientModule.apply(ctx)
   const settings = registered.find(entry => entry.options.name === 'plugins.bundle.config')
   const settingsTree = settings.component({
     view: 'page',
@@ -295,17 +404,28 @@ test('client UI uses theme tokens and does not touch other plugins or the DOM di
   assert.match(source, /--dsw-alias-label-secondary/)
   assert.match(source, /useProjection\(/)
   assert.match(source, /ctx\.slots\.inject\('conversation\.composer\.dock'/)
+  assert.match(source, /ctx\.slots\.inject\('sidebar\.right\.pane\.tab'/)
+  assert.match(source, /ctx\.sidebarRightTabs\.register|sidebarRightTabs\.register/)
+  assert.match(source, /sidebarRight\.openTab\(SIDEBAR_KIND\)/)
   assert.match(source, /ctx\.slots\.inject\('plugins\.bundle\.config'/)
 })
 
-test('a two-minute silence still shows the last work, a truthfully empty public-progress line, and wait time', () => {
+test('two-minute silence shows a compact dock plus a detailed sidebar panel', () => {
   const now = Date.now()
   const state = activeState(now)
-  const { tree, text } = renderDock(makeReactWithState([true, now, null]), state, { ...DEFAULT_CONFIG })
-  assert.ok(findClass(tree, 'wn-panel'))
-  assert.match(text, /暂无新公开进展/)
-  assert.match(text, /距上次进展 2:05/)
-  assert.match(text, /读取文件/)
+  const dock = renderDock(makeReactWithState([now]), state, { ...DEFAULT_CONFIG })
+  assert.match(dock.text, /距上次进展 2:05/)
+  assert.match(dock.text, /读取文件/)
+  assert.equal(findClass(dock.tree, 'wn-panel'), false)
+
+  const panel = renderPanel(makeReactWithState([now, null]), state, { ...DEFAULT_CONFIG })
+  assert.ok(findClass(panel.tree, 'wn-sidebar'))
+  assert.ok(findClass(panel.tree, 'wn-panel'))
+  assert.ok(findClass(panel.tree, 'wn-history'))
+  assert.match(panel.text, /暂无新公开进展/)
+  assert.match(panel.text, /距上次公开回复 2:05/)
+  assert.match(panel.text, /读取文件/)
+  assert.match(panel.text, /设置入口/)
 })
 
 test('summary panel reports real states instead of claiming the summary is off', () => {
@@ -317,7 +437,7 @@ test('summary panel reports real states instead of claiming the summary is off',
     summaryProvider: 'light',
     summaryModel: 'small',
   }
-  const render = (config, summary) => renderDock(makeReactWithState([true, now, summary]), state, config)
+  const render = (config, summary) => renderPanel(makeReactWithState([now, summary]), state, config)
 
   const disabled = render({ ...DEFAULT_CONFIG, summaryEnabled: false }, null)
   assert.doesNotMatch(disabled.text, /自动摘要/)

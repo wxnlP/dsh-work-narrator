@@ -1,1 +1,1 @@
-![Work Narrator shows the latest progress below the composer and expands to a timestamped work log](preview.svg)
+![Work Narrator shows a compact progress bar below the composer and a detailed work log in the right sidebar](preview.svg)

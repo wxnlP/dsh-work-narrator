@@ -5,11 +5,11 @@
 本交付同时提供：
 
 - 插件源码目录：`dsh-work-narrator/`（含运行时依赖 `node_modules`，可直接被当前 profile 链接）；
-- 可安装发布包：`dsh-work-narrator-1.0.0.tgz`（由 `pnpm pack` 生成，不包含 `node_modules`，依赖由 DSH 的包管理器按清单安装）。
+- 可安装发布包：`dsh-work-narrator-1.1.0.tgz`（由 `pnpm pack` 生成，不包含 `node_modules`，依赖由 DSH 的包管理器按清单安装）。
 
 两者都遵循 DSH 的插件授权机制。推荐普通用户直接在 DSH 的 **添加插件** 输入框中填写仓库地址；离线或无法访问 GitHub 时使用 `.tgz`；开发者使用目录便于修改和重载。
 
-当前本机 profile 最终通过 GitHub 仓库地址安装，依赖记录为 `github:wxnlP/dsh-work-narrator`；Host 配置条目、Client 状态栏槽位和设置页槽位均 active。此前也验证了 `dsh-work-narrator-1.0.0.tgz` 安装方式。
+当前本机 profile 最终通过 GitHub 仓库地址安装，依赖记录为 `github:wxnlP/dsh-work-narrator`；Host 配置条目、Client 状态栏槽位、右侧边栏标签槽位和设置页槽位均 active。此前也验证了 `.tgz` 安装方式。
 
 ## 方式一：在添加插件框输入 GitHub 仓库地址（推荐）
 
@@ -42,8 +42,8 @@ DSH 的安装规格解析器会把该 URL 识别为 Git 插件源，读取仓库
 Release：<https://github.com/wxnlP/dsh-work-narrator/releases/latest>
 
 ```bash
-curl -L -o dsh-work-narrator-1.0.0.tgz \
-  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.0.0/dsh-work-narrator-1.0.0.tgz
+curl -L -o dsh-work-narrator-1.1.0.tgz \
+  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.0/dsh-work-narrator-1.1.0.tgz
 ```
 
 下载后，在 DSH 的 **Plugins（插件）→ 添加插件** 中输入该 `.tgz` 的绝对路径，或把它的绝对路径作为 `plugin_manager` 的 `install_bundle.target`。安装包已声明依赖，由 DSH 的包管理器负责安装。
@@ -61,6 +61,7 @@ pnpm pack --pack-destination .
 
 - DSH：`0.3.0-rc.3`（`engines.dsh: ^0.3.0-rc.3`）。
 - 运行时依赖：`zod@4.6.6`、`@deepseek-ai/schemastery@~3.20.1`。
+- Client 侧声明依赖 DSH 随附的 `@deepseek-ai/dsh-client-ui-sidebar-right`（右侧边栏标签系统），不向 npm 额外安装 DSH 包。
 - Host 插件只导入 Node 内置模块、`zod`、`schemastery`、自身源码。
 - Client 模块只通过 DSH 浏览器模块表获取 React，不导入其他 Harness Client 包作为实现库，不使用 CDN、UMD 或独立 React 安装。
 
@@ -78,7 +79,7 @@ pnpm pack --pack-destination .
 ```json
 {
   "action": "install_bundle",
-  "target": "/absolute/path/to/dsh-work-narrator-1.0.0.tgz"
+  "target": "/absolute/path/to/dsh-work-narrator-1.1.0.tgz"
 }
 ```
 
@@ -108,7 +109,7 @@ failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'zod'
 安装并启用后：
 
 1. 在插件详情页确认标题为 **工作旁白 / Work Narrator**，显示中文介绍、图标和特性图。
-2. 打开一个会话，确认输入框下方出现 `work-narrator` 状态栏条目；展开后能看到历史区域。
+2. 打开一个会话，确认输入框下方出现 `work-narrator` 状态栏条目；点击它后，右侧边栏出现 **工作旁白** 标签并显示摘要/历史区域。也可以从右侧边栏的标签指南打开。
 3. 在设置页确认 17 个字段、保存按钮和“恢复默认设置”可用。
 4. 在一个复杂任务中，确认系统提示词包含“工作旁白”规范；在连续工具调用或等待较久后，确认模型在下一个允许步骤收到汇报提醒。
 5. 如使用 Browser 开发者工具，查找 `slot entry crashed` 或 `work-narrator` 相关错误；不要通过读取其他插件 DOM 来验证本插件。
@@ -136,7 +137,8 @@ failed to import: Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'zod'
 
 - `workNarrator` 投影键；
 - `work-narrator:communication` 系统提示词章节；
-- `conversation.composer.dock` 的 `work-narrator` 条目（order 2）；
+- `conversation.composer.dock` 的 `work-narrator` 条目（order 2，只负责紧凑状态）；
+- `sidebarRightTabs` 的 `work-narrator` 页面类型、guide 条目，以及 `sidebar.right.pane.tab` / `sidebar.right.pane.tab.title` 中 key 为 `dsh-work-narrator` 的面板与标签标题；
 - `plugins.bundle.config` 的 `dsh-work-narrator` 设置页；
 - `/work-narrator` owner RPC 通道。
 

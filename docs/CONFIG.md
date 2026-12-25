@@ -24,8 +24,8 @@
 | `reminderToolCalls` | number | `5` | 自定义模式下，连续工具调用达到多少次后尝试提醒。范围 1–200。 |
 | `reminderCooldownSeconds` | number | `90` | 自定义模式下，两次普通提醒之间的最短间隔。范围 10–3600。失败提醒不使用普通冷却，但每个失败连击只发一次。 |
 | `failureReminderThreshold` | number | `3` | 自定义模式下，连续工具失败多少次后触发一次失败提醒。范围 1–50。 |
-| `historyLimit` | number | `5` | 展开面板最多显示多少条历史记录（仅显示层；投影最多保留 24 条）。范围 1–20。 |
-| `autoCollapse` | boolean | `true` | 任务结束、取消或报错时自动收起已展开的历史。 |
+| `historyLimit` | number | `5` | 右侧边栏工作记录面板最多显示多少条历史记录（仅显示层；投影最多保留 24 条）。范围 1–20。 |
+| `autoCollapse` | boolean | `true` | 任务结束、取消或报错时，如果右侧边栏当前活动标签是工作旁白，则折叠右侧边栏。 |
 | `summaryEnabled` | boolean | `false` | 是否启用独立摘要。默认关闭，不产生额外模型请求。 |
 | `summaryProvider` | string | `""` | 独立摘要使用的模型提供方。留空时不调用。 |
 | `summaryModel` | string | `""` | 独立摘要使用的轻量模型 ID。留空时不调用。 |

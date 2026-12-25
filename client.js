@@ -10,6 +10,7 @@ window.__ModuleLoader__.load({
     const PROJECTION_KEY = 'workNarrator'
     const RPC_CHANNEL = '/work-narrator'
     const PROMPT_LIMIT = 8000
+    const SIDEBAR_KIND = 'work-narrator'
 
     const ALL_KEYS = [
       'enabled', 'promptEnabled', 'statusBarEnabled', 'prompt', 'mode',
@@ -129,9 +130,6 @@ window.__ModuleLoader__.load({
     const zh = {
       'status.title': '工作旁白',
       'status.loading': '正在读取工作状态…',
-      'status.expand': '展开工作记录',
-      'status.collapse': '收起工作记录',
-      'status.latest': '最新进展',
       'status.history': '工作记录',
       'status.noHistory': '还没有可显示的工作记录',
       'status.noDetail': '暂无工作记录',
@@ -143,16 +141,16 @@ window.__ModuleLoader__.load({
       'status.summary': '自动摘要',
       'status.summaryTemp': '临时摘要，不写入会话',
       'status.summaryLoading': '正在生成自动摘要…',
-      'status.summaryOff': '独立摘要已关闭',
       'status.summaryLoadingStatus': '正在读取自动摘要…',
       'status.summaryNoModel': '尚未选择摘要模型，不会发起请求。',
       'status.summaryIdle': '等待可汇报的新进展。',
       'status.summaryFailed': '摘要暂不可用，仍显示规则状态。',
       'status.pendingTools': '进行中的工具调用：{count}',
-      'status.barAriaCollapsed': '工作旁白，最新进展：{text}，{phase}。点击展开工作记录。',
-      'status.barAriaExpanded': '工作旁白，最新进展：{text}，{phase}。点击收起工作记录。',
+      'status.barAriaOpen': '工作旁白，最新进展：{text}，{phase}。点击在右侧边栏查看工作记录。',
       'status.settingsHint': '设置入口：插件 → 工作旁白',
       'status.summaryBadge': '摘要',
+      'sidebar.guideHint': '查看当前会话的工作状态摘要、计时与历史记录。',
+      'sidebar.disabled': '工作旁白当前已关闭，可在插件设置中重新启用。',
       'settings.title': '工作旁白设置',
       'settings.loading': '正在加载设置…',
       'settings.unavailable': '无法读取设置，请确认插件仍处于启用状态。',
@@ -174,7 +172,7 @@ window.__ModuleLoader__.load({
       'settings.promptEnabled': '主动沟通',
       'settings.promptEnabledHint': '要求模型在复杂工作中用简短公开消息说明方向、发现、困难和下一步；不会要求展示内部推理。',
       'settings.statusBarEnabled': '工作状态栏',
-      'settings.statusBarEnabledHint': '在输入框下方显示最新进展和等待时间；展开后查看带时间的历史。',
+      'settings.statusBarEnabledHint': '在输入框下方显示紧凑进展和等待时间；点击后在右侧边栏查看带时间的历史。',
       'settings.mode': '提醒模式',
       'settings.modeHint': '安静、标准和积极使用固定阈值；自定义可分别调整阈值。',
       'settings.modeHintValue': '当前阈值：{calls} 次工具调用 / {time} 秒无公开反馈 / 连续 {failures} 次失败；冷却 {cooldown} 秒。',
@@ -188,9 +186,9 @@ window.__ModuleLoader__.load({
       'settings.failures': '连续失败提醒阈值',
       'settings.thresholdsHint': '修改任一阈值会自动切换为自定义模式。',
       'settings.history': '历史记录显示数量',
-      'settings.historyHint': '仅影响展开后显示多少条记录，不会修改会话日志。',
+      'settings.historyHint': '仅影响右侧边栏中显示多少条记录，不会修改会话日志。',
       'settings.autoCollapse': '任务结束后自动折叠',
-      'settings.autoCollapseHint': '结束、出错或中断后自动收起历史；仍可在空闲时手动展开。',
+      'settings.autoCollapseHint': '结束、出错或中断后，如果右侧边栏当前显示工作旁白，会自动折叠；点击状态栏可再次打开。',
       'settings.prompt': '主动沟通提示词',
       'settings.promptHint': '作为全局系统提示词章节在每一步生效。可关闭、编辑或恢复默认。',
       'settings.promptReset': '恢复默认提示词',
@@ -252,9 +250,6 @@ window.__ModuleLoader__.load({
     const en = {
       'status.title': 'Work Narrator',
       'status.loading': 'Reading work status…',
-      'status.expand': 'Show work log',
-      'status.collapse': 'Hide work log',
-      'status.latest': 'Latest progress',
       'status.history': 'Work log',
       'status.noHistory': 'No work log yet',
       'status.noDetail': 'No work record yet',
@@ -266,16 +261,16 @@ window.__ModuleLoader__.load({
       'status.summary': 'Automatic summary',
       'status.summaryTemp': 'Temporary summary, not written to the session',
       'status.summaryLoading': 'Generating a summary…',
-      'status.summaryOff': 'Automatic summary is off',
       'status.summaryLoadingStatus': 'Reading the automatic summary…',
       'status.summaryNoModel': 'No summary model is selected, so no request will be made.',
       'status.summaryIdle': 'Waiting for new evidence to summarize.',
       'status.summaryFailed': 'Summary is unavailable; rule-based status stays visible.',
       'status.pendingTools': 'Tools in progress: {count}',
-      'status.barAriaCollapsed': 'Work Narrator. Latest progress: {text}. {phase}. Open the work log.',
-      'status.barAriaExpanded': 'Work Narrator. Latest progress: {text}. {phase}. Close the work log.',
+      'status.barAriaOpen': 'Work Narrator. Latest progress: {text}. {phase}. Open the work log in the right sidebar.',
       'status.settingsHint': 'Settings: Plugins → Work Narrator',
       'status.summaryBadge': 'Summary',
+      'sidebar.guideHint': 'Review the current session’s status summary, timing, and work history.',
+      'sidebar.disabled': 'Work Narrator is disabled. Re-enable it in the plugin settings.',
       'settings.title': 'Work Narrator settings',
       'settings.loading': 'Loading settings…',
       'settings.unavailable': 'Settings are unavailable. Check that the plugin is still enabled.',
@@ -297,7 +292,7 @@ window.__ModuleLoader__.load({
       'settings.promptEnabled': 'Proactive communication',
       'settings.promptEnabledHint': 'Asks the model for brief public updates about direction, findings, blockers, and next steps. It never asks for hidden reasoning.',
       'settings.statusBarEnabled': 'Work status bar',
-      'settings.statusBarEnabledHint': 'Shows the latest progress and wait time below the composer. Expand it for a timestamped log.',
+      'settings.statusBarEnabledHint': 'Shows compact progress and wait time below the composer. Click it to open timestamped history in the right sidebar.',
       'settings.mode': 'Reminder mode',
       'settings.modeHint': 'Quiet, standard, and proactive use fixed thresholds; custom lets you tune each one.',
       'settings.modeHintValue': 'Current thresholds: {calls} tool calls / {time}s without public progress / {failures} consecutive failures; cooldown {cooldown}s.',
@@ -310,10 +305,10 @@ window.__ModuleLoader__.load({
       'settings.cooldown': 'Reminder cooldown (seconds)',
       'settings.failures': 'Consecutive-failure reminder threshold',
       'settings.thresholdsHint': 'Changing any threshold switches the mode to Custom.',
-      'settings.history': 'Records shown when expanded',
-      'settings.historyHint': 'Only affects the visible list; the session log is unchanged.',
+      'settings.history': 'Records shown in the sidebar',
+      'settings.historyHint': 'Only affects how many records the right-sidebar panel shows; the session log is unchanged.',
       'settings.autoCollapse': 'Collapse after the turn ends',
-      'settings.autoCollapseHint': 'Auto-collapse on completion, error, or cancellation. You can still expand it while idle.',
+      'settings.autoCollapseHint': 'If the Work Narrator tab is showing in the right sidebar when the turn ends, errors, or is cancelled, collapse the sidebar. Click the status bar to reopen it.',
       'settings.prompt': 'Proactive communication guidance',
       'settings.promptHint': 'Added as a global system-prompt section at every step. You can disable, edit, or reset it.',
       'settings.promptReset': 'Reset prompt',
@@ -505,7 +500,6 @@ window.__ModuleLoader__.load({
         font: inherit;
         color: var(--dsw-alias-label-primary);
       }
-      .wn-root.wn-expanded { width: min(580px, 100%); }
       .wn-bar {
         display: inline-flex;
         align-items: center;
@@ -526,7 +520,6 @@ window.__ModuleLoader__.load({
       }
       .wn-bar:hover { background: var(--dsw-alias-bg-layer-2); color: var(--dsw-alias-label-primary); }
       .wn-bar:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
-      .wn-bar[aria-expanded='true'] { color: var(--dsw-alias-label-primary); border-color: var(--dsw-alias-border-l2); }
       .wn-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--dsw-alias-state-idle-primary); }
       .wn-dot.wn-brand { background: var(--dsw-alias-brand-primary); }
       .wn-dot.wn-success { background: var(--dsw-alias-state-success-primary); }
@@ -538,17 +531,9 @@ window.__ModuleLoader__.load({
       .wn-sep { flex: none; color: var(--dsw-alias-label-secondary); opacity: 0.55; }
       .wn-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .wn-time { flex: none; color: var(--dsw-alias-label-secondary); }
-      .wn-chevron { flex: none; width: 12px; height: 12px; transition: transform 120ms ease; }
-      .wn-bar[aria-expanded='true'] .wn-chevron { transform: rotate(180deg); }
-      .wn-summary-chip {
-        flex: none;
-        padding: 0 5px;
-        border-radius: 999px;
-        border: 1px solid var(--dsw-alias-border-l1);
-        color: var(--dsw-alias-label-secondary);
-        font-size: 10px;
-        line-height: 16px;
-      }
+      .wn-open-icon { flex: none; width: 14px; height: 14px; }
+      .wn-tab-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+      .wn-glyph { flex: none; }
       .wn-panel {
         width: 100%;
         box-sizing: border-box;
@@ -593,26 +578,41 @@ window.__ModuleLoader__.load({
       .wn-history-time { color: var(--dsw-alias-label-secondary); font-variant-numeric: tabular-nums; white-space: nowrap; }
       .wn-history-text { color: var(--dsw-alias-label-primary); overflow-wrap: anywhere; }
       .wn-panel-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
-      .wn-link-button {
-        border: 0;
-        padding: 2px 4px;
-        background: transparent;
-        color: var(--dsw-alias-brand-primary);
+      .wn-sidebar {
+        height: 100%;
+        min-height: 0;
+        box-sizing: border-box;
+        overflow-y: auto;
+        padding: 14px 16px 22px;
+        color: var(--dsw-alias-label-secondary);
         font: inherit;
-        cursor: pointer;
-        border-radius: 6px;
+        font-size: 12px;
+        line-height: 18px;
+        text-align: left;
       }
-      .wn-link-button:hover { background: var(--dsw-alias-bg-layer-2); }
-      .wn-link-button:focus-visible { outline: 2px solid var(--dsw-alias-brand-primary); outline-offset: 2px; }
+      .wn-sidebar .wn-panel {
+        width: 100%;
+        max-width: none;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+      }
+      .wn-sidebar .wn-history { max-height: none; overflow: visible; }
+      .wn-sidebar .wn-summary { margin-bottom: 12px; }
+      .wn-sidebar .wn-panel-foot {
+        justify-content: flex-start;
+        margin-top: 14px;
+        padding-top: 10px;
+        border-top: 1px solid var(--dsw-alias-border-l1);
+      }
+      .wn-sidebar-empty { padding-top: 8px; color: var(--dsw-alias-label-secondary); }
       @media (max-width: 520px) {
-        .wn-root.wn-expanded { width: 100%; }
         .wn-bar { max-width: min(100%, 100vw - 28px); }
-        .wn-summary-chip { display: none; }
         .wn-brand-mark { display: none; }
       }
       @media (pointer: coarse) {
         .wn-bar { min-height: 32px; padding: 4px 10px; }
-        .wn-link-button { min-height: 32px; padding: 4px 8px; }
       }
     `
 
@@ -737,29 +737,75 @@ window.__ModuleLoader__.load({
       }, h('span', { className: 'wn-thumb', 'aria-hidden': 'true' }))
     }
 
+    function WorkNarratorGlyph({ size = 16, className }) {
+      return h('svg', {
+        className,
+        xmlns: 'http://www.w3.org/2000/svg',
+        width: size,
+        height: size,
+        viewBox: '0 0 24 24',
+        fill: 'none',
+        'aria-hidden': 'true',
+      },
+      h('path', {
+        d: 'M5 4.5h14A2.5 2.5 0 0 1 21.5 7v8a2.5 2.5 0 0 1-2.5 2.5h-5.2L9 20.8a.75.75 0 0 1-1.2-.6v-3.7H5A2.5 2.5 0 0 1 2.5 14V7A2.5 2.5 0 0 1 5 4.5Z',
+        stroke: 'currentColor',
+        strokeWidth: 1.6,
+        strokeLinejoin: 'round',
+      }),
+      h('path', {
+        d: 'M7.5 9.2v2.2M11 7.6v5.4M14.5 8.5v3.6M18 9.2v2.2',
+        stroke: 'currentColor',
+        strokeWidth: 1.6,
+        strokeLinecap: 'round',
+      }))
+    }
+
+    function WorkNarratorTabTitle({ t }) {
+      return h('span', { className: 'wn-tab-title' },
+        h(WorkNarratorGlyph, { size: 14, className: 'wn-glyph' }),
+        h('span', { className: 'wn-tab-label' }, t('status.title')),
+      )
+    }
+
+    function workView(state, running, now) {
+      const terminal = Boolean(state && (state.phase === 'done' || state.phase === 'error' || state.phase === 'interrupted'))
+      const active = Boolean(state && state.turn && state.turn.open && running && !terminal)
+      const waitBaseline = Math.max(
+        Number(state && state.turnStartedAt || 0),
+        Number(state && state.lastPublicAt || 0),
+      )
+      const waitingMs = active ? Math.max(0, now - waitBaseline) : 0
+      const turnElapsedMs = !state || state.turnStartedAt == null
+        ? 0
+        : (active
+          ? Math.max(0, now - state.turnStartedAt)
+          : Math.max(0, Number(state.turnEndedAt || state.lastStatusAt || now) - state.turnStartedAt))
+      return {
+        active,
+        waitingMs,
+        turnElapsedMs,
+        showNoProgress: active && waitingMs >= 10000,
+      }
+    }
+
     function WorkNarratorDock(props) {
       const {
-        sessionId, useProjection, useSession, useSettings, usePendingInteractions, t,
+        sessionId, useProjection, useSession, useSettings, usePendingInteractions,
+        openSidebar, collapseSidebarPanel, t,
       } = props
       const state = useProjection(PROJECTION_KEY)
       const running = useSession(value => value.running)
       const settings = useSettings(value => value.value) || CLIENT_DEFAULTS
       const pending = usePendingInteractions(map => map.get(sessionId))
-      const [expanded, setExpanded] = useState(false)
       const [now, setNow] = useState(() => Date.now())
-      const [summary, setSummary] = useState(null)
       const wasActive = useRef(false)
-      const barRef = useRef(null)
-
       const config = {
         ...CLIENT_DEFAULTS,
         ...(settings || {}),
       }
-      const summaryConfigured = Boolean(config.summaryEnabled
-        && String(config.summaryProvider || '').trim() !== ''
-        && String(config.summaryModel || '').trim() !== '')
-      const terminal = state && (state.phase === 'done' || state.phase === 'error' || state.phase === 'interrupted')
-      const active = Boolean(state && state.turn && state.turn.open && running && !terminal)
+      const view = workView(state, running, now)
+      const { active } = view
       const approvalPending = pending && pending.kind === 'approval'
       const phase = approvalPending ? 'waiting-approval' : (state ? state.phase : 'idle')
       const visible = Boolean(state && config.enabled && config.statusBarEnabled
@@ -769,27 +815,105 @@ window.__ModuleLoader__.load({
           : (state.turnToolCalls > 0 || state.phase === 'error' || state.phase === 'interrupted' || state.phase === 'difficulty')))
 
       useEffect(() => {
-        setExpanded(false)
-        setSummary(null)
-      }, [sessionId])
-
-      useEffect(() => {
-        if (!active && !expanded) return
+        if (!active) return
         setNow(Date.now())
         const timer = setInterval(() => { setNow(Date.now()) }, 1000)
         return () => { clearInterval(timer) }
-      }, [active, expanded, sessionId])
+      }, [active, sessionId])
 
       useEffect(() => {
-        if (wasActive.current && !active && config.autoCollapse) setExpanded(false)
+        if (wasActive.current && !active && config.enabled && config.autoCollapse
+          && typeof collapseSidebarPanel === 'function') {
+          collapseSidebarPanel()
+        }
         wasActive.current = active
-      }, [active, config.autoCollapse])
+      }, [active, config.autoCollapse, config.enabled, collapseSidebarPanel])
+
+      if (!visible) return null
+
+      const entry = compactEntryOf(state)
+      const compact = entry && entry.kind === 'turn-start'
+        ? t('status.noProgress')
+        : entryText(entry, state, t)
+      const phaseText = phaseLabel(phase, t)
+      const aria = t('status.barAriaOpen', { text: compact, phase: phaseText })
+
+      return h(React.Fragment, null,
+        h('style', null, STATUS_CSS),
+        h('div', { className: 'wn-root' },
+          h('button', {
+            type: 'button',
+            className: 'wn-bar',
+            'aria-label': aria,
+            title: aria,
+            onClick: () => {
+              if (typeof openSidebar === 'function') openSidebar()
+            },
+          },
+          h('span', { className: `wn-dot wn-${phaseTone(phase)}`, 'aria-hidden': 'true' }),
+          h('span', { className: 'wn-brand-mark' },
+            h('span', { className: 'wn-name' }, t('status.title')),
+            h('span', { className: 'wn-sep', 'aria-hidden': 'true' }, '·'),
+          ),
+          h('span', { className: 'wn-phase' }, phaseText),
+          h('span', { className: 'wn-sep', 'aria-hidden': 'true' }, '·'),
+          h('span', { className: 'wn-text' }, compact),
+          h('span', { className: 'wn-time' }, active
+            ? t('status.waitShort', { duration: formatClock(view.waitingMs) })
+            : t('status.elapsedShort', { duration: formatClock(view.turnElapsedMs) })),
+          h('svg', {
+            className: 'wn-open-icon',
+            viewBox: '0 0 16 16',
+            'aria-hidden': 'true',
+            fill: 'none',
+            stroke: 'currentColor',
+            strokeWidth: 1.4,
+            strokeLinecap: 'round',
+            strokeLinejoin: 'round',
+          },
+          h('rect', { x: 2.2, y: 3, width: 11.6, height: 10, rx: 2 }),
+          h('path', { d: 'M9.7 3.4v9.2M6.2 6.4 7.8 8l-1.6 1.6' }),
+          ),
+          ),
+        ),
+      )
+    }
+
+    function WorkNarratorSidebarPanel(props) {
+      const {
+        sessionId, useProjection, useSession, useSettings, useTabInfo, t,
+      } = props
+      const state = useProjection(PROJECTION_KEY)
+      const running = useSession(value => value.running)
+      const settings = useSettings(value => value.value) || CLIENT_DEFAULTS
+      const tabInfo = useTabInfo()
+      const onScreen = !tabInfo || (tabInfo.tab && tabInfo.tab.visible !== false)
+      const [now, setNow] = useState(() => Date.now())
+      const [summary, setSummary] = useState(null)
+      const config = {
+        ...CLIENT_DEFAULTS,
+        ...(settings || {}),
+      }
+      const summaryConfigured = Boolean(config.summaryEnabled
+        && String(config.summaryProvider || '').trim() !== ''
+        && String(config.summaryModel || '').trim() !== '')
+      const view = workView(state, running, now)
+      const { active } = view
 
       useEffect(() => {
-        if (!expanded || !config.summaryEnabled || !summaryConfigured || !config.enabled || !sessionId || !connection) {
+        if (!onScreen || !config.enabled || !active) return
+        setNow(Date.now())
+        const timer = setInterval(() => { setNow(Date.now()) }, 1000)
+        return () => { clearInterval(timer) }
+      }, [onScreen, config.enabled, active, sessionId])
+
+      useEffect(() => {
+        if (!onScreen || !config.enabled || !config.summaryEnabled || !summaryConfigured
+          || !sessionId || !connection) {
           setSummary(null)
           return
         }
+        setSummary(null)
         const controller = new AbortController()
         let stopped = false
         let timer
@@ -812,28 +936,20 @@ window.__ModuleLoader__.load({
           if (timer) clearTimeout(timer)
           controller.abort()
         }
-      }, [expanded, config.summaryEnabled, summaryConfigured, config.enabled, sessionId])
+      }, [onScreen, config.enabled, config.summaryEnabled, summaryConfigured, sessionId])
 
-      if (!visible) return null
+      if (!config.enabled) {
+        return h(React.Fragment, null,
+          h('style', null, STATUS_CSS),
+          h('div', { className: 'wn-sidebar', 'data-work-narrator-panel': '' },
+            h('div', { className: 'wn-sidebar-empty', role: 'status' }, t('sidebar.disabled')),
+          ),
+        )
+      }
 
-      const history = Array.isArray(state.history) ? state.history : []
+      const history = state && Array.isArray(state.history) ? state.history : []
       const historyLimit = Math.max(1, Math.min(20, Number(config.historyLimit) || 5))
       const shownHistory = history.slice(0, historyLimit)
-      const entry = compactEntryOf(state)
-      const compact = entry && entry.kind === 'turn-start'
-        ? t('status.noProgress')
-        : entryText(entry, state, t)
-      const waitBaseline = Math.max(Number(state.turnStartedAt || 0), Number(state.lastPublicAt || 0))
-      const waitingMs = active ? Math.max(0, now - waitBaseline) : 0
-      const turnElapsedMs = state.turnStartedAt == null
-        ? 0
-        : (active
-          ? Math.max(0, now - state.turnStartedAt)
-          : Math.max(0, Number(state.turnEndedAt || state.lastStatusAt || now) - state.turnStartedAt))
-      const showNoProgress = active && waitingMs >= 10000
-      const phaseText = phaseLabel(phase, t)
-      const aria = t(expanded ? 'status.barAriaExpanded' : 'status.barAriaCollapsed', { text: compact, phase: phaseText })
-      const panelId = `wn-panel-${String(sessionId).replace(/[^A-Za-z0-9_-]/g, '_')}`
       const hasSummary = summary && typeof summary.text === 'string' && summary.text.trim() !== ''
       const summaryEnabled = Boolean(config.summaryEnabled)
       const summaryStatus = summary && typeof summary === 'object' ? summary.status : undefined
@@ -857,86 +973,41 @@ window.__ModuleLoader__.load({
 
       return h(React.Fragment, null,
         h('style', null, STATUS_CSS),
-        h('div', {
-          className: `wn-root${expanded ? ' wn-expanded' : ''}`,
-          onKeyDown: event => {
-            if (event.key === 'Escape' && expanded) {
-              event.preventDefault()
-              event.stopPropagation()
-              setExpanded(false)
-              barRef.current?.focus?.()
-            }
-          },
-        },
-          h('button', {
-            type: 'button',
-            ref: barRef,
-            className: 'wn-bar',
-            'aria-expanded': expanded,
-            'aria-controls': panelId,
-            'aria-label': aria,
-            title: aria,
-            onClick: () => { setExpanded(value => !value) },
-          },
-          h('span', { className: `wn-dot wn-${phaseTone(phase)}`, 'aria-hidden': 'true' }),
-          h('span', { className: 'wn-brand-mark' },
-            h('span', { className: 'wn-name' }, t('status.title')),
-            h('span', { className: 'wn-sep', 'aria-hidden': 'true' }, '·'),
-          ),
-          h('span', { className: 'wn-phase' }, phaseText),
-          h('span', { className: 'wn-sep', 'aria-hidden': 'true' }, '·'),
-          h('span', { className: 'wn-text' }, compact),
-          hasSummary ? h('span', { className: 'wn-summary-chip' }, t('status.summaryBadge')) : null,
-          h('span', { className: 'wn-time' }, active
-            ? t('status.waitShort', { duration: formatClock(waitingMs) })
-            : t('status.elapsedShort', { duration: formatClock(turnElapsedMs) })),
-          h('svg', {
-            className: 'wn-chevron', viewBox: '0 0 12 12', 'aria-hidden': 'true',
-            fill: 'none', stroke: 'currentColor', strokeWidth: '1.5',
-            strokeLinecap: 'round', strokeLinejoin: 'round',
-          }, h('path', { d: 'M2.5 4.25 6 7.75l3.5-3.5' })),
-        ),
-        expanded ? h('div', { className: 'wn-panel', id: panelId, role: 'region', 'aria-label': t('status.history') },
-          summaryEnabled
-            ? h('div', { className: 'wn-summary' },
-              h('div', { className: 'wn-summary-title' },
-                h('span', { className: 'wn-badge wn-summary-badge' }, t('source.summary')),
-                h('span', null, t('status.summary')),
-                hasSummary && summaryTime ? h('span', { className: 'wn-badge' }, summaryTime) : null,
-                h('span', { className: 'wn-muted' }, t('status.summaryTemp')),
-              ),
-              summaryBody,
-            )
-            : null,
-          showNoProgress ? h('div', { className: 'wn-no-progress' }, t('status.noProgress')) : null,
-          h('div', { className: 'wn-meta' },
-            h('span', null, t('status.turnElapsed', { duration: formatClock(turnElapsedMs) })),
-            active ? h('span', null, t('status.sincePublic', { duration: formatClock(waitingMs) })) : null,
-            state.activeTools && state.activeTools.length > 0
-              ? h('span', null, t('status.pendingTools', { count: state.activeTools.length }))
+        h('div', { className: 'wn-sidebar', 'data-work-narrator-panel': '' },
+          h('div', { className: 'wn-panel', role: 'region', 'aria-label': t('status.history') },
+            summaryEnabled
+              ? h('div', { className: 'wn-summary' },
+                h('div', { className: 'wn-summary-title' },
+                  h('span', { className: 'wn-badge wn-summary-badge' }, t('source.summary')),
+                  h('span', null, t('status.summary')),
+                  hasSummary && summaryTime ? h('span', { className: 'wn-badge' }, summaryTime) : null,
+                  h('span', { className: 'wn-muted' }, t('status.summaryTemp')),
+                ),
+                summaryBody,
+              )
               : null,
-          ),
-          shownHistory.length === 0
-            ? h('div', { className: 'wn-muted' }, t('status.noHistory'))
-            : h('ol', { className: 'wn-history' }, shownHistory.map((item, index) => h('li', {
-              key: item.id || `${item.at}-${index}`,
-              className: 'wn-history-item',
-            },
-            h('span', { className: 'wn-history-time' }, formatTime(item.at)),
-            h('span', { className: `wn-badge${item.source === 'model' ? ' wn-model' : ''}` }, sourceLabel(item, t)),
-            h('span', { className: 'wn-history-text' }, entryText(item, state, t)),
-            ))),
-          h('div', { className: 'wn-panel-foot' },
-            h('span', { className: 'wn-muted' }, t('status.settingsHint')),
-            h('button', {
-              type: 'button', className: 'wn-link-button',
-              onClick: () => {
-                setExpanded(false)
-                barRef.current?.focus?.()
+            view.showNoProgress ? h('div', { className: 'wn-no-progress' }, t('status.noProgress')) : null,
+            h('div', { className: 'wn-meta' },
+              h('span', null, t('status.turnElapsed', { duration: formatClock(view.turnElapsedMs) })),
+              active ? h('span', null, t('status.sincePublic', { duration: formatClock(view.waitingMs) })) : null,
+              state && state.activeTools && state.activeTools.length > 0
+                ? h('span', null, t('status.pendingTools', { count: state.activeTools.length }))
+                : null,
+            ),
+            shownHistory.length === 0
+              ? h('div', { className: 'wn-muted' }, t('status.noHistory'))
+              : h('ol', { className: 'wn-history' }, shownHistory.map((item, index) => h('li', {
+                key: item.id || `${item.at}-${index}`,
+                className: 'wn-history-item',
               },
-            }, t('status.collapse')),
+              h('span', { className: 'wn-history-time' }, formatTime(item.at)),
+              h('span', { className: `wn-badge${item.source === 'model' ? ' wn-model' : ''}` }, sourceLabel(item, t)),
+              h('span', { className: 'wn-history-text' }, entryText(item, state, t)),
+              ))),
+            h('div', { className: 'wn-panel-foot' },
+              h('span', { className: 'wn-muted' }, t('status.settingsHint')),
+            ),
           ),
-        ) : null,
         ),
       )
     }
@@ -1536,6 +1607,38 @@ window.__ModuleLoader__.load({
             getSnapshot: () => new Map(),
             subscribe: () => () => {},
           }
+      const sidebarRight = ctx.sidebarRight
+      const sidebarRightTabs = ctx.sidebarRightTabs
+      if (!sidebarRight || !sidebarRightTabs) return
+      const t = ctx.locale.bind('workNarrator')
+
+      ctx.effect(() => sidebarRightTabs.register({
+        id: PACKAGE,
+        kind: SIDEBAR_KIND,
+        title: () => t('status.title'),
+        guide: [{
+          id: PACKAGE,
+          order: 30,
+          title: () => t('status.title'),
+          description: () => t('sidebar.guideHint'),
+          icon: WorkNarratorGlyph,
+        }],
+      }), 'work-narrator: sidebar tab type')
+
+      ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
+        name: 'sidebar.right.pane.tab',
+        key: PACKAGE,
+        locale: 'workNarrator',
+        inject: () => ({
+          hooks: { settings },
+        }),
+      }, WorkNarratorSidebarPanel))
+
+      ctx.slots.inject('sidebar.right.pane.tab.title', () => ctx.slots.register({
+        name: 'sidebar.right.pane.tab.title',
+        key: PACKAGE,
+        locale: 'workNarrator',
+      }, WorkNarratorTabTitle))
 
       ctx.slots.inject('conversation.composer.dock', () => ctx.slots.register({
         name: 'conversation.composer.dock',
@@ -1546,6 +1649,11 @@ window.__ModuleLoader__.load({
           hooks: {
             settings,
             pendingInteractions,
+          },
+          openSidebar: () => { sidebarRight.openTab(SIDEBAR_KIND) },
+          collapseSidebarPanel: () => {
+            const current = sidebarRight.active()
+            if (current && current.kind === SIDEBAR_KIND) sidebarRight.hide(current.id)
           },
         }),
       }, WorkNarratorDock))
@@ -1569,7 +1677,10 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'configForms', 'connection', 'uiSession'],
+      inject: [
+        'slots', 'locale', 'configForms', 'connection', 'uiSession',
+        'sidebarRightTabs', 'sidebarRight',
+      ],
       apply,
     }
   },

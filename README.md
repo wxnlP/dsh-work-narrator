@@ -10,11 +10,11 @@
 - 通过 `ctx.systemPrompt.section()` 添加可编辑、可关闭、可恢复默认的主动沟通规范。
 - 通过正式 `sessionProjections` 从已提交会话事件增量计算每会话独立工作状态。
 - 在连续工具调用、长时间没有公开反馈或连续失败时，通过 `agent.inject()` 在下一个允许的模型步骤提醒模型简短汇报，不唤醒驱动器、不调用 `followup()`、不伪造普通用户输入或助手消息、不打断请求。
-- 在 `conversation.composer.dock` 显示原生风格状态栏，展开后查看带时间的历史记录。
+- 在 `conversation.composer.dock` 显示原生风格紧凑状态栏；点击后在右侧边栏的「工作旁白」标签中查看带时间的历史、摘要和计时。
 - 在插件详情页提供中文设置表单，包含总开关、提示词、模式、阈值、历史数量、自动折叠与独立摘要。
 - 可选独立摘要**默认关闭**；开启后才使用所选轻量模型，读取范围被严格限制，失败时只降级为规则状态。
 
-![工作旁白状态栏与展开历史示意](docs/preview.svg)
+![工作旁白紧凑状态栏与右侧边栏历史面板示意](docs/preview.svg)
 
 ## 运行环境与兼容性
 
@@ -60,12 +60,12 @@ DSH 会把这个地址识别为 Git 插件源，自动读取仓库中的 `packag
 下载安装包：
 
 ```bash
-curl -L -o dsh-work-narrator-1.0.0.tgz \
-  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.0.0/dsh-work-narrator-1.0.0.tgz
+curl -L -o dsh-work-narrator-1.1.0.tgz \
+  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.0/dsh-work-narrator-1.1.0.tgz
 ```
 
 1. 在 DSH 中打开 **Plugins（插件）→ 添加插件**。
-2. 在输入框中填写刚下载的 `dsh-work-narrator-1.0.0.tgz` 绝对路径。
+2. 在输入框中填写刚下载的 `dsh-work-narrator-1.1.0.tgz` 绝对路径。
 3. 按 DSH 的授权提示确认安装；安装完成后在插件列表中启用 **工作旁白**。
 
 如果你的会话有 `plugin_manager` 工具，也可以用本地绝对路径作为安装目标的参数：
@@ -73,7 +73,7 @@ curl -L -o dsh-work-narrator-1.0.0.tgz \
 ```json
 {
   "action": "install_bundle",
-  "target": "/absolute/path/to/dsh-work-narrator-1.0.0.tgz"
+  "target": "/absolute/path/to/dsh-work-narrator-1.1.0.tgz"
 }
 ```
 
@@ -100,11 +100,12 @@ pnpm install --prod
 启用后，在输入框下方会出现一条紧凑的「工作旁白」状态栏，位置是 `conversation.composer.dock`（`order: 2`，与 `activity`、`usage` 并列，不覆盖它们）。
 
 - 默认只显示当前阶段和最新一条重要进展，右侧显示等待或本轮用时。
-- 点击状态栏展开/收起工作记录；展开面板在文档流内，不遮挡输入框、发送按钮和 Timeline 入口。
+- 点击状态栏，在右侧边栏打开 **工作旁白** 标签页；详细面板不占据对话文档流，不影响输入框、发送按钮和 Timeline 入口。也可以从右侧边栏的标签指南打开它。
+- 工作记录面板使用 DSH 原生右侧边栏标签（`sidebarRightTabs` 的 `work-narrator` 类型 + `sidebar.right.pane.tab` 内容），由 DSH 管理标签条、折叠、浮动和关闭。
 - 每条记录带时间、来源标签（`模型`、`状态`、`提醒`）与内容。`模型` 记录只来自主模型的公开回复文本；推理块不会进入状态。
-- `自动摘要` 只在展开面板显示，带「临时摘要，不写入会话」提示；它与规则状态、主模型汇报分开标识。
-- 任务结束、取消或报错后，如果开启「任务结束后自动折叠」，记录会自动收起；空闲时仍可手动再次展开。普通简单问答（无工具活动且快速完成）不显示状态栏，也不插入进度消息。
-- 展开面板会显示「暂无新公开进展」和自上次公开回复以来的等待时间；它不会声称模型已经得出结论或卡死。
+- `自动摘要` 只在右侧边栏面板显示，带「临时摘要，不写入会话」提示；它与规则状态、主模型汇报分开标识。
+- 任务结束、取消或报错时，如果开启「任务结束后自动折叠」且右侧边栏当前活动标签是工作旁白，DSH 右侧边栏会自动折叠；再次点击状态栏即可打开。普通简单问答（无工具活动且快速完成）不显示状态栏，也不插入进度消息。
+- 工作记录面板会显示「暂无新公开进展」和自上次公开回复以来的等待时间；它不会声称模型已经得出结论或卡死。
 - 等待授权使用官方 Client 待处理交互状态（`kind === 'approval'`）覆盖显示「等待授权」；底层规则状态仍是等待工具/调查等，不会伪造授权完成。
 
 ### 主动沟通指导
@@ -170,7 +171,7 @@ pnpm install --prod
 - 只读取：本轮用户需求、主模型公开回复文本、工具类别与计数、最近失败的元数据、已有摘要（用于措辞连续性）；工具原始参数、文件内容、内部推理、完整工具输出不进入摘要请求；
 - 文本会脱敏常见密钥模式并截断；不调用工具；超时或异常只降级为规则状态；
 - 同一证据不会重复生成；相同会话有最小生成间隔；
-- 摘要仅在展开面板以「自动摘要 / 临时」显示，不写入会话日志，也不追加自定义事件类型；
+- 摘要仅在右侧边栏工作记录面板以「自动摘要 / 临时」显示，不写入会话日志，也不追加自定义事件类型；
 - 宿主重启、停用插件或切换会话后，摘要不会从日志恢复；状态仍由投影重建，摘要会按需重新生成。
 
 模型可输入或从模型目录选择；目录通过身份认证的 Host RPC 只读取当前提供方和模型元数据。摘要默认关闭且提供方/模型留空时不会发生调用。
@@ -190,7 +191,8 @@ pnpm install --prod
 工作旁白的投影键 `workNarrator`、提示词章节名、槽位 ID、设置页键均与 Timeline 不同：
 
 - 目标槽位：`conversation.composer.dock`，`id: work-narrator`，`order: 2`；
-- Timeline 使用 `conversation.input.dock`、`timeline` 侧栏与自己的投影/提示词；
+- 明细面板使用 `sidebarRightTabs` 的 `work-narrator` 类型、`sidebar.right.pane.tab` / `sidebar.right.pane.tab.title` 的 `dsh-work-narrator` key，以及右侧边栏 guide 条目；
+- Timeline 使用 `conversation.input.dock`、自己的右侧边栏标签与投影/提示词；
 - 本插件不替换 Todo，也不修改 Timeline 的任务、报告或界面代码。
 
 本机运行时已确认：Timeline 保持启用，`conversation.composer.dock` 中 `activity`、`usage` 与 `work-narrator` 同时 active；`plugins.bundle.config` 中 Timeline 的页面与 `dsh-work-narrator` 页面同时存在。
@@ -199,7 +201,7 @@ pnpm install --prod
 
 请看 [已知限制](docs/LIMITATIONS.md)。重点包括：
 
-- 状态栏和摘要展示需要 Web/桌面界面；本环境未提供浏览器自动化，因此视觉渲染、亮暗主题和精确移动端布局只完成了代码级与主题令牌检查，没有截图级验证。
+- 状态栏、右侧边栏工作记录和摘要展示需要 Web/桌面界面；本环境未提供浏览器自动化，因此视觉渲染、亮暗主题、右侧边栏标签交互和精确移动端布局只完成了代码级与主题令牌检查，没有截图级验证。
 - 插件不会自动判定测试通过；工具成功只表示命令返回，失败只根据正式错误标记或错误元数据。
 - 工具分类是保守映射；未知工具使用通用状态，SSH 命令仅在显式匹配常见测试/构建/读取命令时分类。
 - 摘要临时且不写入会话；等待授权依赖 UI 的待处理交互；提醒只能在下一个允许的模型步骤被消费。

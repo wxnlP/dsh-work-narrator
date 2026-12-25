@@ -68,11 +68,11 @@ export const Config = Schema.object({
     .max(20)
     .step(1)
     .default(DEFAULT_CONFIG.historyLimit)
-    .description('展开状态栏时最多显示多少条工作记录。')
+    .description('右侧边栏工作记录面板最多显示多少条记录。')
     .volatile(),
   autoCollapse: Schema.boolean()
     .default(DEFAULT_CONFIG.autoCollapse)
-    .description('任务结束、出错或中断后自动收起历史记录。')
+    .description('任务结束、出错或中断后，如果右侧边栏当前显示工作旁白，则折叠侧边栏。')
     .volatile(),
   summaryEnabled: Schema.boolean()
     .default(DEFAULT_CONFIG.summaryEnabled)

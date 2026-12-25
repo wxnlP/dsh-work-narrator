@@ -1,9 +1,9 @@
 # 测试报告
 
-- 测试日期：2026-12-18
+- 测试日期：2026-12-18；侧边栏迁移复测：2026-12-25
 - 运行时：DSH **0.3.0-rc.3**（`cordis_inspect` Host `Runtime.getVersion`）
 - 配置档案：`desktop`（本机桌面版）
-- 插件版本：`dsh-work-narrator@1.0.0`
+- 插件版本：`dsh-work-narrator@1.1.0`
 - 测试环境限制：有真实 Host、真实 Client 槽位注册和真实会话事件；没有浏览器自动化/截图控制，因此视觉验证有明确缺口（见末尾）。
 
 ## 1. 自动化测试结果
@@ -15,12 +15,12 @@ cd dsh-work-narrator
 node --test test/*.test.mjs
 ```
 
-结果：**37 项通过，0 项失败**。
+结果：**38 项通过，0 项失败**。
 
 | 测试文件 | 通过 | 主要范围 |
 |---|---:|---|
 | `test/core.test.mjs` | 16 | 状态机、工具分类、提醒决策、摘要证据与无工具调用约束、默认配置、配置 Schema 范围 |
-| `test/client.test.mjs` | 7 | 客户端工厂、槽位与设置页注册、中英文标签完整性、组件渲染冒烟、无 DOM 注入与主题令牌、两分钟沉默展开面板、摘要状态分级 |
+| `test/client.test.mjs` | 8 | 客户端工厂、紧凑状态栏与右侧边栏标签注册、点击打开标签、摘要/历史面板渲染、中英文标签完整性、设置页渲染、无 DOM 注入与主题令牌、摘要状态分级 |
 | `test/host.test.mjs` | 10 | Host 集成模拟：提示词章节、投影注册、提醒注入/清理、失败提醒、摘要关闭与启用、RPC、模型目录、多会话隔离、停用清理、新轮次旧提醒清除 |
 | `test/manifest.test.mjs` | 4 | 清单与兼容范围、bundle patch、本地化详情页、原创 SVG 资源自包含检查 |
 
@@ -51,8 +51,9 @@ node --test test/*.test.mjs
   - 原因：本地目录安装是链接，依赖需要从插件源码目录解析；这是本地链接安装的已知机制，不是 DSH 核心缺陷。
   - 处理：在插件目录执行 `pnpm install --prod`，补齐已声明的 `zod` / `@deepseek-ai/schemastery`，重新启用同一行，返回 `application: applied`。
 - 管理器记录的后续操作包括 `Plugin enable include:work-narrator: applied` 和 `plugin.recovered`。未修改 DSH 安装目录或核心源码。
-- 发布包 `.tgz` 不携带 `node_modules`；依赖由 DSH 包管理器按 `package.json` 安装。已在当前 profile 实测：先移除本地目录链接，再用 `dsh-work-narrator-1.0.0.tgz` 安装，管理器返回 `application: applied`，profile 依赖记录为 tarball 路径，Host 配置条目再次为 `schema`，Client 槽位与设置页重新 active。
+- 发布包 `.tgz` 不携带 `node_modules`；依赖由 DSH 包管理器按 `package.json` 安装。已在当前 profile 实测：先移除本地目录链接，再用 `.tgz` 安装，管理器返回 `application: applied`，profile 依赖记录为 tarball 路径，Host 配置条目再次为 `schema`，Client 槽位与设置页重新 active。
 - 也已实测在 DSH 的「添加插件」输入框对应流程中输入 GitHub 仓库地址：`https://github.com/wxnlP/dsh-work-narrator`。安装规格被识别为 Git 源，移除现装插件后重新安装返回 `application: applied`，profile 依赖记录为 `github:wxnlP/dsh-work-narrator`，配置条目与 Client 槽位恢复 active。
+- 1.1.0 侧边栏迁移包已在当前 profile 安装并返回 `application: applied`；重新打开提示词章节，Host 配置条目为 `schema`。最终发布前后再次通过 GitHub 仓库地址验证更新路径。
 
 ### 2.3 客户端槽位
 
@@ -64,8 +65,12 @@ node --test test/*.test.mjs
   - **`work-narrator` (order 2, active)**
 - `plugins.bundle.config` 的 occupants 中包含：
   - **`dsh-work-narrator` (active)**
+- `sidebar.right.pane.tab` 的 occupants 中包含：
+  - **`dsh-work-narrator` (active)**，提供右侧边栏的历史/摘要面板主体。
+- `sidebar.right.pane.tab.title` 的 occupants 中包含：
+  - **`dsh-work-narrator` (active)**，提供带工作旁白图标的标签标题。
 
-因此本插件没有替换 `activity` / `usage`，也没有占用 Timeline 的 `conversation.input.dock` 条目。
+因此本插件没有替换 `activity` / `usage`，也没有占用 Timeline 的 `conversation.input.dock` 条目。右侧边栏标签类型注册与 guide 入口由客户端测试验证（`ctx.sidebarRightTabs.register`），Slots 检查器不直接列出标签类型注册表。
 
 ### 2.4 提示词与真实注入
 
@@ -77,6 +82,7 @@ node --test test/*.test.mjs
 ### 2.5 与 Timeline 共存
 
 - Timeline 配置条目仍为 `schema`，`conversation.input.dock` 中 `id: timeline` 仍 active。
+- `sidebar.right.pane.tab` 中 Timeline 的 `@deepseek-ai/dsh-timeline` 与工作旁白的 `dsh-work-narrator` 同时 active；两者是不同的标签 key。
 - 工作旁白的 `work-narrator` 槽位与 Timeline 的槽位位于不同 Slot 树；`plugins.bundle.config` 中两者设置页并存。
 - 未修改 Timeline 代码，也未读取其 DOM。
 
@@ -93,7 +99,7 @@ node --test test/*.test.mjs
 | 1 | 普通简单问答不产生多余提示 | **通过** | 纯状态/提醒测试：无工具、完成后无提醒；Host 模拟中 inbox 为空、LLM 调用数 0；客户端按设计隐藏快速简单轮次。 |
 | 2 | 连续读取多个文件显示调查状态 | **通过** | 单元测试：3 次 read 聚合为 `读取文件 ×3`，阶段 investigating；未声称已定位问题。 |
 | 3 | 连续工具调用后提醒模型汇报 | **通过** | 单元/Host 测试第 5 次调用触发；真实会话中观察到 `agent.inject()` 提醒。 |
-| 4 | 连续两分钟无公开输出时仍显示最近工作和等待时间 | **通过（组件级），视觉未验证** | 客户端组件测试构造 125 秒无公开回复的会话并展开面板，断言渲染出“读取文件”“距上次进展 2:05”“暂无新公开进展”；无浏览器自动化，未截图验证真实页面像素级渲染。 |
+| 4 | 连续两分钟无公开输出时仍显示最近工作和等待时间 | **通过（组件级），视觉未验证** | 客户端组件测试构造 125 秒无公开回复的会话：紧凑状态栏显示“读取文件”“距上次进展 2:05”，右侧边栏面板显示“暂无新公开进展”“距上次公开回复 2:05”；无浏览器自动化，未截图验证真实页面像素级渲染。 |
 | 5 | 耗时测试命令显示等待状态 | **通过** | 单元测试：`bash` 的 `npm test`/`pytest` 归类 test；工具调用后阶段为 waiting-tool。 |
 | 6 | 测试失败不会显示为测试通过 | **通过** | 失败结果进入 difficulty，并清空 lastFailure 仅在成功时；UI 不包含“测试通过”文案；测试验证状态 JSON 不含该文本。 |
 | 7 | 连续失败触发异常提醒 | **通过** | 3 次失败后 Host 注入 failure 类型提醒；成功工具结果重置连击。 |
@@ -105,6 +111,7 @@ node --test test/*.test.mjs
 | 13 | 深色、浅色主题正常 | **代码级通过，视觉未验证** | 只使用 DSH 主题令牌（含原生 Switch 使用的令牌）与派生 token；无硬编码颜色/`rgb()`；未截图或真实切换主题检查。 |
 | 14 | 不读取或泄露模型内部推理 | **通过** | `reasoning` 块被明确排除；摘要证据结构测试确认不含 SECRET 推理/工具输出/参数；工具原文未存储。 |
 | 15 | 无独立摘要时不额外发起模型请求 | **通过** | 默认 `summaryEnabled: false`；Host 模拟确认 `prepareCall` 为 0；设置页默认关闭。 |
+| 16 | 点击输入框下方状态条在右侧边栏打开详细工作记录 | **通过（槽位/组件级），真实点击视觉未验证** | 客户端测试断言状态栏只保留紧凑按钮、按钮点击调用 `openTab('work-narrator')`，侧边栏面板渲染摘要/历史/设置入口；运行时 `sidebar.right.pane.tab` 与 `.title` 的 `dsh-work-narrator` key active。没有浏览器自动化，未在真实页面模拟点击和截图。 |
 
 ## 4. 发现并修复的问题
 
@@ -124,18 +131,27 @@ node --test test/*.test.mjs
 - **空提示词保存死路（P1）**：只有主动沟通开启时空提示词才阻止保存；关闭主动沟通后允许清空保存（Schema 同步放开 0 长度），输入框不再因关闭而禁用；空/超长提示分别提示。新增 Schema 测试。
 - **阈值数字输入（P1）**：改为字符串草稿、失焦时解析并按 Schema 范围 clamp；合法输入即时应用，非法输入不会进入草稿配置；保存前把仍处于编辑中的数字一并收敛，避免 Host 拒绝无定位错误。保存只发送与当前配置不同的字段，不再每次全量覆盖。
 - **只读档案**：顶部与底部按 `writable` 显示“不可写入”，不再宣称会保存；所有写控件禁用。
-- **可发现性/无障碍**：状态栏加入可见“工作旁白”名称（窄屏隐藏）和设置入口提示；展开/收起使用不同 `aria-label`；支持 Esc 收起并把焦点归还状态栏；粗指针设备放大状态栏、按钮与 Switch 的命中区域。
+- **可发现性/无障碍**：状态栏加入可见“工作旁白”名称（窄屏隐藏），面板底部保留设置入口提示；状态栏按钮的 `aria-label` 说明点击会在右侧边栏打开工作记录；粗指针设备放大状态栏和 Switch 的命中区域。右侧边栏的标签图标/标题与关闭/浮动行为由 DSH 自身提供。
 - **摘要层级**：摘要关闭时不渲染摘要块；启用时只在有摘要/生成中时占用较大空间，其余状态保持一行说明。
 - **终态与等待语义**：错误/中断终态优先显示错误摘要；新轮次刚开场显示“暂无新公开进展”，不复用旧轮次内容；等待标签从“等待”改为“距上次进展”，避免误读为卡住。
 - **模型选择与安全提示**：切换提供方时，如果目录中不含旧模型且该提供方有目录，清空模型；目录中找不到手填模型时显示警告；摘要说明不再承诺“绝不读取凭据”，改为“不访问凭据存储，公开文本常见密钥模式脱敏，不等同通用 DLP”。
-- **其他**：恢复默认设置增加二次确认；历史区高度限制为 `min(260px, 35vh)`；模型目录加载使用 AbortController 并在卸载时中止。
+- **其他**：恢复默认设置增加二次确认；模型目录加载使用 AbortController 并在卸载时中止。
 - **注入重入（检查宿主日志发现）**：`sessionProjections` 回调可能运行在 `session/event` 发布栈内，此时直接调用 `agent.inject()` 写入 inbox 会被 Session 的重入保护拒绝。已把“立即注入”和“待发提醒清理”都延后到当前发布栈结束后的微任务；Host 测试增加 `publishing` 重入模拟，并断言注入成功且没有重入警告。此项排序不改变“下一个允许步骤交付”的语义，但可能让注入比同步尝试晚一个微任务。
 
 仍未实现/未验证的评审项：直接跳转设置页的按钮（当前提供可见入口提示与文档路径）、跨轮次历史分隔条、真实浏览器下的焦点流/触控/亮暗主题、以及连接重连下的摘要轮询现场验证。
 
+## 4.2 1.1.0 侧边栏迁移
+
+- `WorkNarratorDock` 现在只渲染紧凑状态条；点击调用注入的 `openSidebar`，由 `sidebarRight.openTab('work-narrator')` 打开右侧边栏页面。摘要和历史 JSX 从状态栏组件移出。
+- 新增右侧边栏标签类型：`id: dsh-work-narrator`、`kind: work-narrator`、标题 thunk、guide 条目与图标；主体注册到 `sidebar.right.pane.tab`，标题注册到 `sidebar.right.pane.tab.title`。
+- 面板使用 `useTabInfo` 的可见性停止隐藏标签的计时器和摘要轮询；`useEffect` 会在会话切换或标签隐藏时重置本地摘要缓存。
+- `autoCollapse` 继续生效：仅在“曾经活跃 → 本轮结束/错误/中断”、总开关开启、且右侧边栏当前活动标签属于工作旁白时，调用 `sidebarRight.hide` 折叠右侧边栏；不会关闭标签，也不会影响其他活动标签。
+- 右侧边栏面板复用主题令牌，关闭了旧的内联最大高度/边框布局，历史列表可随面板滚动；预览图与中英文文档、配置说明已同步更新。
+
 ## 5. 未验证与限制
 
 - 没有浏览器自动化、页面 DOM 或截图读取；未做真实亮/暗主题切换、窄窗口/移动端布局、字体渲染和滚动行为的视觉验收。已检查主题令牌、组件工厂、槽位注册和设置表单分组。
+- 右侧边栏标签的点击打开、标签条排列、自动折叠（`autoCollapse`）、浮动/关闭和实际面板高度未在真实浏览器中点击验证；已用组件注册测试、槽位 occupant 检查和服务调用注入验证到接口层。
 - 页面刷新后的端到端视觉恢复未执行；Host 投影重建、停用/启用清理和独立摘要临时性由代码与测试覆盖。
 - `.tgz` 已实测可安装并激活；本地目录仍需保证插件目录内依赖可解析（交付目录已包含 `node_modules`）。
 - 摘要依赖用户配置的外部模型与凭据，未在本环境做真实摘要模型调用；测试使用受控 fake LLM 验证调用约束、RPC 和失败降级。

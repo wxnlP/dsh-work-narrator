@@ -9,37 +9,68 @@
       <stop offset="1" stop-color="#EDF3FB" />
     </linearGradient>
   </defs>
-  <rect x="32" y="32" width="576" height="236" rx="26" fill="url(#wn-preview-wash)" stroke="#D2DCE9" stroke-width="2" />
+  <rect x="24" y="22" width="592" height="256" rx="26" fill="url(#wn-preview-wash)" stroke="#D2DCE9" stroke-width="2" />
   <g>
-    <rect x="56" y="54" width="54" height="34" rx="17" fill="#FFFFFF" stroke="#D2DCE9" stroke-width="2" />
-    <circle cx="75" cy="71" r="5" fill="url(#wn-preview-accent)" />
-    <rect x="88" y="67" width="12" height="8" rx="4" fill="#8CE0E9" />
-    <rect x="128" y="62" width="188" height="10" rx="5" fill="#C4D0E0" />
-    <rect x="128" y="79" width="118" height="7" rx="3.5" fill="#DCE4EF" />
-    <circle cx="352" cy="72" r="5" fill="#37C7D9" />
-    <circle cx="370" cy="72" r="5" fill="#2F6BFF" />
-    <circle cx="388" cy="72" r="5" fill="#AFC3DA" />
+    <rect x="48" y="46" width="52" height="28" rx="14" fill="#FFFFFF" stroke="#D2DCE9" stroke-width="2" />
+    <circle cx="65" cy="60" r="5" fill="url(#wn-preview-accent)" />
+    <rect x="77" y="56" width="12" height="8" rx="4" fill="#8CE0E9" />
+    <rect x="112" y="52" width="146" height="10" rx="5" fill="#2A3F5F" />
+    <rect x="112" y="68" width="96" height="7" rx="3.5" fill="#DCE4EF" />
+    <circle cx="330" cy="60" r="4.5" fill="#37C7D9" />
+    <circle cx="346" cy="60" r="4.5" fill="#2F6BFF" />
+    <circle cx="362" cy="60" r="4.5" fill="#AFC3DA" />
   </g>
   <g>
-    <rect x="72" y="112" width="496" height="44" rx="22" fill="#FFFFFF" stroke="#C9D5E4" stroke-width="2" />
-    <circle cx="97" cy="134" r="6" fill="url(#wn-preview-accent)" />
-    <rect x="113" y="130" width="44" height="8" rx="4" fill="#2A3F5F" />
-    <circle cx="178" cy="134" r="2.5" fill="#AFC0D4" />
-    <rect x="191" y="130" width="188" height="8" rx="4" fill="#AEBED2" />
-    <rect x="400" y="130" width="52" height="8" rx="4" fill="#C9D5E4" />
-    <rect x="476" y="126" width="36" height="16" rx="8" fill="#EEF4FC" stroke="#C9D5E4" stroke-width="1.5" />
-    <path d="M525 130l8 8 8-8" fill="none" stroke="#6D809A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="52" y="94" width="166" height="19" rx="9.5" fill="#DCE9FB" />
+    <rect x="62" y="100" width="126" height="7" rx="3.5" fill="#9BBBE7" />
+    <rect x="52" y="126" width="228" height="8" rx="4" fill="#AEBDD1" />
+    <rect x="52" y="142" width="184" height="8" rx="4" fill="#C9D5E4" />
+    <rect x="52" y="158" width="126" height="8" rx="4" fill="#DCE5F0" />
+    <rect x="52" y="174" width="84" height="12" rx="6" fill="#EAF2FD" stroke="#C9D5E4" />
   </g>
   <g>
-    <rect x="72" y="168" width="496" height="82" rx="18" fill="#FFFFFF" stroke="#C9D5E4" stroke-width="2" />
-    <rect x="91" y="184" width="4" height="50" rx="2" fill="url(#wn-preview-accent)" />
-    <rect x="108" y="184" width="86" height="9" rx="4.5" fill="#2A3F5F" />
-    <rect x="108" y="202" width="246" height="7" rx="3.5" fill="#B9C8DA" />
-    <rect x="108" y="216" width="196" height="7" rx="3.5" fill="#DCE5F0" />
-    <rect x="108" y="232" width="36" height="7" rx="3.5" fill="#AFC0D4" />
-    <rect x="154" y="230" width="48" height="11" rx="5.5" fill="#EAF2FD" stroke="#C9D5E4" stroke-width="1" />
-    <rect x="218" y="232" width="170" height="7" rx="3.5" fill="#C9D5E4" />
-    <rect x="418" y="232" width="42" height="7" rx="3.5" fill="#DCE5F0" />
-    <rect x="470" y="232" width="36" height="7" rx="3.5" fill="#E7EEF7" />
+    <rect x="46" y="190" width="352" height="42" rx="17" fill="#FFFFFF" stroke="#C9D5E4" stroke-width="2" />
+    <rect x="62" y="206" width="184" height="10" rx="5" fill="#D9E3EF" />
+    <circle cx="372" cy="211" r="10" fill="url(#wn-preview-accent)" />
+    <path d="M367 211h9m-3.5-3.5 3.5 3.5-3.5 3.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g>
+    <rect x="76" y="242" width="286" height="28" rx="14" fill="#FFFFFF" stroke="#C9D5E4" stroke-width="1.6" />
+    <circle cx="94" cy="256" r="5" fill="url(#wn-preview-accent)" />
+    <rect x="104" y="252" width="38" height="7" rx="3.5" fill="#2A3F5F" />
+    <circle cx="152" cy="256" r="2" fill="#B7C5D8" />
+    <rect x="160" y="252" width="28" height="7" rx="3.5" fill="#9FB2C9" />
+    <circle cx="196" cy="256" r="2" fill="#B7C5D8" />
+    <rect x="204" y="252" width="94" height="7" rx="3.5" fill="#B9C8DA" />
+    <rect x="310" y="252" width="28" height="7" rx="3.5" fill="#DCE5F0" />
+    <rect x="344" y="248" width="13" height="16" rx="4" fill="none" stroke="#2F6BFF" stroke-width="1.4" />
+    <path d="M350 249v14M346 252.5l3 2.5-3 2.5" fill="none" stroke="#2F6BFF" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+  </g>
+  <g>
+    <rect x="410" y="32" width="186" height="234" rx="22" fill="#B8C9DF" opacity="0.18" />
+    <rect x="416" y="38" width="176" height="224" rx="18" fill="#FFFFFF" stroke="#C9D5E4" stroke-width="2" />
+    <rect x="430" y="50" width="104" height="26" rx="13" fill="#EEF4FC" stroke="#C9D5E4" stroke-width="1.2" />
+    <circle cx="442" cy="63" r="7" fill="url(#wn-preview-accent)" />
+    <path d="M438 61.5h8M438 64.5h5" stroke="#FFFFFF" stroke-width="1.4" stroke-linecap="round" />
+    <rect x="454" y="59.5" width="54" height="7" rx="3.5" fill="#2A3F5F" />
+    <path d="m568 58 8 8m0-8-8 8" fill="none" stroke="#9DB0C8" stroke-width="1.6" stroke-linecap="round" />
+    <rect x="430" y="86" width="148" height="1.5" rx="0.75" fill="#E4EBF4" />
+    <rect x="428" y="99" width="4" height="42" rx="2" fill="url(#wn-preview-accent)" />
+    <rect x="442" y="98" width="70" height="8" rx="4" fill="#2A3F5F" />
+    <rect x="522" y="97" width="34" height="11" rx="5.5" fill="#EAF2FD" stroke="#C9D5E4" />
+    <rect x="442" y="114" width="130" height="7" rx="3.5" fill="#B9C8DA" />
+    <rect x="442" y="128" width="98" height="7" rx="3.5" fill="#DCE5F0" />
+    <rect x="430" y="154" width="54" height="6" rx="3" fill="#DCE5F0" />
+    <rect x="494" y="154" width="62" height="6" rx="3" fill="#E4EBF4" />
+    <rect x="430" y="174" width="28" height="6" rx="3" fill="#C9D5E4" />
+    <rect x="466" y="171" width="28" height="11" rx="5.5" fill="#EAF2FD" />
+    <rect x="502" y="174" width="60" height="7" rx="3.5" fill="#AEBDD1" />
+    <rect x="430" y="196" width="32" height="6" rx="3" fill="#DCE5F0" />
+    <rect x="470" y="193" width="34" height="11" rx="5.5" fill="#EEF4FC" />
+    <rect x="512" y="196" width="52" height="7" rx="3.5" fill="#C9D5E4" />
+    <rect x="430" y="218" width="26" height="6" rx="3" fill="#DCE5F0" />
+    <rect x="464" y="215" width="30" height="11" rx="5.5" fill="#EEF4FC" />
+    <rect x="502" y="218" width="74" height="7" rx="3.5" fill="#B9C8DA" />
+    <rect x="430" y="242" width="84" height="6" rx="3" fill="#DCE5F0" />
   </g>
 </svg>

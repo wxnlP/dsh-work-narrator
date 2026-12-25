@@ -3,7 +3,7 @@
 - 测试日期：2026-12-18；侧边栏迁移复测：2026-12-25
 - 运行时：DSH **0.3.0-rc.3**（`cordis_inspect` Host `Runtime.getVersion`）
 - 配置档案：`desktop`（本机桌面版）
-- 插件版本：`dsh-work-narrator@1.1.0`
+- 插件版本：`dsh-work-narrator@1.1.1`
 - 测试环境限制：有真实 Host、真实 Client 槽位注册和真实会话事件；没有浏览器自动化/截图控制，因此视觉验证有明确缺口（见末尾）。
 
 ## 1. 自动化测试结果
@@ -53,7 +53,7 @@ node --test test/*.test.mjs
 - 管理器记录的后续操作包括 `Plugin enable include:work-narrator: applied` 和 `plugin.recovered`。未修改 DSH 安装目录或核心源码。
 - 发布包 `.tgz` 不携带 `node_modules`；依赖由 DSH 包管理器按 `package.json` 安装。已在当前 profile 实测：先移除本地目录链接，再用 `.tgz` 安装，管理器返回 `application: applied`，profile 依赖记录为 tarball 路径，Host 配置条目再次为 `schema`，Client 槽位与设置页重新 active。
 - 也已实测在 DSH 的「添加插件」输入框对应流程中输入 GitHub 仓库地址：`https://github.com/wxnlP/dsh-work-narrator`。安装规格被识别为 Git 源，移除现装插件后重新安装返回 `application: applied`，profile 依赖记录为 `github:wxnlP/dsh-work-narrator`，配置条目与 Client 槽位恢复 active。
-- 1.1.0 侧边栏迁移包已在当前 profile 安装并返回 `application: applied`；重新打开提示词章节，Host 配置条目为 `schema`。最终发布前后再次通过 GitHub 仓库地址验证更新路径。
+- 1.1.0 侧边栏迁移包、1.1.1 自动折叠修复包都已在当前 profile 安装并返回 `application: applied`；重新打开提示词章节，Host 配置条目为 `schema`。最终发布前后再次通过 GitHub 仓库地址验证更新路径。
 
 ### 2.3 客户端槽位
 
@@ -145,8 +145,14 @@ node --test test/*.test.mjs
 - `WorkNarratorDock` 现在只渲染紧凑状态条；点击调用注入的 `openSidebar`，由 `sidebarRight.openTab('work-narrator')` 打开右侧边栏页面。摘要和历史 JSX 从状态栏组件移出。
 - 新增右侧边栏标签类型：`id: dsh-work-narrator`、`kind: work-narrator`、标题 thunk、guide 条目与图标；主体注册到 `sidebar.right.pane.tab`，标题注册到 `sidebar.right.pane.tab.title`。
 - 面板使用 `useTabInfo` 的可见性停止隐藏标签的计时器和摘要轮询；`useEffect` 会在会话切换或标签隐藏时重置本地摘要缓存。
-- `autoCollapse` 继续生效：仅在“曾经活跃 → 本轮结束/错误/中断”、总开关开启、且右侧边栏当前活动标签属于工作旁白时，调用 `sidebarRight.hide` 折叠右侧边栏；不会关闭标签，也不会影响其他活动标签。
+- `autoCollapse` 默认关闭；开启后仅在“曾经活跃 → 本轮结束/错误/中断”、总开关开启、且右侧边栏当前活动标签属于工作旁白时，调用 `sidebarRight.hide` 折叠右侧边栏；不会关闭标签，也不会影响其他活动标签。
 - 右侧边栏面板复用主题令牌，关闭了旧的内联最大高度/边框布局，历史列表可随面板滚动；预览图与中英文文档、配置说明已同步更新。
+
+## 4.3 1.1.1 自动折叠 bug 修复
+
+- 用户反馈“旁白触发时如果 AI 任务刚好结束，前面的内容被折叠，只剩最后一次旁白”。定位为 1.1.0 将 `autoCollapse` 默认设为开启：任务结束的 active→inactive 转换会调用 `sidebarRight.hide`，折叠正在查看的工作记录。
+- 将 `autoCollapse` 默认值改为 `false`（Host 配置默认、Client 默认与设置页显示一致），并在设置提示中明确“默认关闭”。用户仍可手动开启；开启后历史标签不会被关闭，只折叠侧边栏，可点击状态条重新打开。
+- 现有 profile 未保存该字段，所以更新后采用新的默认值。该 bug 的修复不改变历史投影、摘要或提醒逻辑。
 
 ## 5. 未验证与限制
 

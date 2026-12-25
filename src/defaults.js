@@ -43,7 +43,7 @@ export const DEFAULT_CONFIG = Object.freeze({
   reminderCooldownSeconds: 90,
   failureReminderThreshold: 3,
   historyLimit: 5,
-  autoCollapse: true,
+  autoCollapse: false,
   summaryEnabled: false,
   summaryProvider: '',
   summaryModel: '',

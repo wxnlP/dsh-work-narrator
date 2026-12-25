@@ -392,6 +392,7 @@ test('defaults keep independent summary off and include the required public guid
   assert.equal(DEFAULT_CONFIG.summaryEnabled, false)
   assert.equal(DEFAULT_CONFIG.enabled, true)
   assert.equal(DEFAULT_CONFIG.promptEnabled, true)
+  assert.equal(DEFAULT_CONFIG.autoCollapse, false)
   assert.match(DEFAULT_PROMPT, /不要展示隐藏思考/)
   assert.match(DEFAULT_PROMPT, /没有新证据时不要假装有结论/)
   assert.match(DEFAULT_PROMPT, /不要为了汇报而中断或提前结束任务/)

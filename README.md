@@ -60,12 +60,12 @@ DSH 会把这个地址识别为 Git 插件源，自动读取仓库中的 `packag
 下载安装包：
 
 ```bash
-curl -L -o dsh-work-narrator-1.1.0.tgz \
-  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.0/dsh-work-narrator-1.1.0.tgz
+curl -L -o dsh-work-narrator-1.1.1.tgz \
+  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.1/dsh-work-narrator-1.1.1.tgz
 ```
 
 1. 在 DSH 中打开 **Plugins（插件）→ 添加插件**。
-2. 在输入框中填写刚下载的 `dsh-work-narrator-1.1.0.tgz` 绝对路径。
+2. 在输入框中填写刚下载的 `dsh-work-narrator-1.1.1.tgz` 绝对路径。
 3. 按 DSH 的授权提示确认安装；安装完成后在插件列表中启用 **工作旁白**。
 
 如果你的会话有 `plugin_manager` 工具，也可以用本地绝对路径作为安装目标的参数：
@@ -73,7 +73,7 @@ curl -L -o dsh-work-narrator-1.1.0.tgz \
 ```json
 {
   "action": "install_bundle",
-  "target": "/absolute/path/to/dsh-work-narrator-1.1.0.tgz"
+  "target": "/absolute/path/to/dsh-work-narrator-1.1.1.tgz"
 }
 ```
 
@@ -104,7 +104,7 @@ pnpm install --prod
 - 工作记录面板使用 DSH 原生右侧边栏标签（`sidebarRightTabs` 的 `work-narrator` 类型 + `sidebar.right.pane.tab` 内容），由 DSH 管理标签条、折叠、浮动和关闭。
 - 每条记录带时间、来源标签（`模型`、`状态`、`提醒`）与内容。`模型` 记录只来自主模型的公开回复文本；推理块不会进入状态。
 - `自动摘要` 只在右侧边栏面板显示，带「临时摘要，不写入会话」提示；它与规则状态、主模型汇报分开标识。
-- 任务结束、取消或报错时，如果开启「任务结束后自动折叠」且右侧边栏当前活动标签是工作旁白，DSH 右侧边栏会自动折叠；再次点击状态栏即可打开。普通简单问答（无工具活动且快速完成）不显示状态栏，也不插入进度消息。
+- 任务结束、取消或报错时，如果开启「任务结束后折叠右侧栏」且右侧边栏当前活动标签是工作旁白，DSH 右侧边栏会折叠；该开关默认关闭，避免任务结束时把正在查看的历史收起。普通简单问答（无工具活动且快速完成）不显示状态栏，也不插入进度消息。
 - 工作记录面板会显示「暂无新公开进展」和自上次公开回复以来的等待时间；它不会声称模型已经得出结论或卡死。
 - 等待授权使用官方 Client 待处理交互状态（`kind === 'approval'`）覆盖显示「等待授权」；底层规则状态仍是等待工具/调查等，不会伪造授权完成。
 
@@ -157,7 +157,7 @@ pnpm install --prod
 - 安静 / 标准 / 积极 / 自定义模式；
 - 无公开反馈提醒秒数、连续工具调用阈值、提醒冷却、连续失败阈值；
 - 历史记录显示数量（1–20）；
-- 任务结束后自动折叠；
+- 任务结束后折叠右侧栏（默认关闭）；
 - 独立摘要开关、模型提供方/模型、生成间隔、Token 预算、超时；
 - 恢复默认设置（通过配置表单 `unset` 回退到默认层）。
 

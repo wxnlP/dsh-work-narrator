@@ -1,6 +1,6 @@
 {
   "name": "dsh-work-narrator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "工作旁白：用原生状态栏、右侧边栏工作记录、主动沟通提示和可选的独立摘要，让长时间工作的模型持续给出可理解的公开进展。",
   "icon": "./icon.svg",
   "type": "module",

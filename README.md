@@ -60,12 +60,12 @@ DSH 会把这个地址识别为 Git 插件源，自动读取仓库中的 `packag
 下载安装包：
 
 ```bash
-curl -L -o dsh-work-narrator-1.1.1.tgz \
-  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.1/dsh-work-narrator-1.1.1.tgz
+curl -L -o dsh-work-narrator-1.1.2.tgz \
+  https://github.com/wxnlP/dsh-work-narrator/releases/download/v1.1.2/dsh-work-narrator-1.1.2.tgz
 ```
 
 1. 在 DSH 中打开 **Plugins（插件）→ 添加插件**。
-2. 在输入框中填写刚下载的 `dsh-work-narrator-1.1.1.tgz` 绝对路径。
+2. 在输入框中填写刚下载的 `dsh-work-narrator-1.1.2.tgz` 绝对路径。
 3. 按 DSH 的授权提示确认安装；安装完成后在插件列表中启用 **工作旁白**。
 
 如果你的会话有 `plugin_manager` 工具，也可以用本地绝对路径作为安装目标的参数：
@@ -73,7 +73,7 @@ curl -L -o dsh-work-narrator-1.1.1.tgz \
 ```json
 {
   "action": "install_bundle",
-  "target": "/absolute/path/to/dsh-work-narrator-1.1.1.tgz"
+  "target": "/absolute/path/to/dsh-work-narrator-1.1.2.tgz"
 }
 ```
 
@@ -99,7 +99,7 @@ pnpm install --prod
 
 启用后，在输入框下方会出现一条紧凑的「工作旁白」状态栏，位置是 `conversation.composer.dock`（`order: 2`，与 `activity`、`usage` 并列，不覆盖它们）。
 
-- 默认只显示当前阶段和最新一条重要进展，右侧显示等待或本轮用时。
+- 状态条本身只显示状态点、「工作旁白」和右侧侧边栏图标；阶段、最新进展、等待或本轮用时都在右侧边栏中显示。
 - 点击状态栏，在右侧边栏打开 **工作旁白** 标签页；详细面板不占据对话文档流，不影响输入框、发送按钮和 Timeline 入口。也可以从右侧边栏的标签指南打开它。
 - 工作记录面板使用 DSH 原生右侧边栏标签（`sidebarRightTabs` 的 `work-narrator` 类型 + `sidebar.right.pane.tab` 内容），由 DSH 管理标签条、折叠、浮动和关闭。
 - 每条记录带时间、来源标签（`模型`、`状态`、`提醒`）与内容。`模型` 记录只来自主模型的公开回复文本；推理块不会进入状态。

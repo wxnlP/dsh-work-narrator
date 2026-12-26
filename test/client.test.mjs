@@ -374,6 +374,28 @@ test('composer dock shows name, latest progress, and time without the phase labe
   assert.deepEqual(openedTabs, ['work-narrator'])
 })
 
+test('compact dock keeps the latest tool action after an assistant reply', () => {
+  const now = Date.now()
+  let state = activeState(now)
+  state = foldWorkNarrator(state, event('assistant/message', {
+    turn: 1,
+    step: 1,
+    message: {
+      role: 'assistant',
+      id: 'a-final',
+      content: [{ type: 'text', text: '这是一段很长的公开回复，不应出现在状态条中。' }],
+      source: { kind: 'model', provider: 'test', model: 'test' },
+    },
+    stream: [],
+  }, now - 1000, 4))
+  const { tree } = renderDock(makeReactWithState([now]), state, { ...DEFAULT_CONFIG })
+  const bar = findNodeByClass(tree, 'wn-bar')
+  assert.ok(bar)
+  const barText = collectText(bar).join('')
+  assert.equal(barText, '工作旁白·读取文件距上次进展 0:01')
+  assert.doesNotMatch(barText, /这是一段很长的公开回复/)
+})
+
 test('bundle settings page still renders its full form', () => {
   const { ctx, registered } = makeContext()
   clientModule.apply(ctx)

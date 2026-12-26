@@ -3,7 +3,7 @@
 - 测试日期：2026-12-18；侧边栏迁移复测：2026-12-25
 - 运行时：DSH **0.3.0-rc.3**（`cordis_inspect` Host `Runtime.getVersion`）
 - 配置档案：`desktop`（本机桌面版）
-- 插件版本：`dsh-work-narrator@1.1.3`
+- 插件版本：`dsh-work-narrator@1.1.4`
 - 测试环境限制：有真实 Host、真实 Client 槽位注册和真实会话事件；没有浏览器自动化/截图控制，因此视觉验证有明确缺口（见末尾）。
 
 ## 1. 自动化测试结果
@@ -15,12 +15,12 @@ cd dsh-work-narrator
 node --test test/*.test.mjs
 ```
 
-结果：**38 项通过，0 项失败**。
+结果：**39 项通过，0 项失败**。
 
 | 测试文件 | 通过 | 主要范围 |
 |---|---:|---|
 | `test/core.test.mjs` | 16 | 状态机、工具分类、提醒决策、摘要证据与无工具调用约束、默认配置、配置 Schema 范围 |
-| `test/client.test.mjs` | 8 | 客户端工厂、紧凑状态栏与右侧边栏标签注册、点击打开标签、摘要/历史面板渲染、中英文标签完整性、设置页渲染、无 DOM 注入与主题令牌、摘要状态分级 |
+| `test/client.test.mjs` | 9 | 客户端工厂、紧凑状态栏与右侧边栏标签注册、点击打开标签、摘要/历史面板渲染、中英文标签完整性、设置页渲染、无 DOM 注入与主题令牌、摘要状态分级、状态条忽略助手正文 |
 | `test/host.test.mjs` | 10 | Host 集成模拟：提示词章节、投影注册、提醒注入/清理、失败提醒、摘要关闭与启用、RPC、模型目录、多会话隔离、停用清理、新轮次旧提醒清除 |
 | `test/manifest.test.mjs` | 4 | 清单与兼容范围、bundle patch、本地化详情页、原创 SVG 资源自包含检查 |
 
@@ -53,7 +53,7 @@ node --test test/*.test.mjs
 - 管理器记录的后续操作包括 `Plugin enable include:work-narrator: applied` 和 `plugin.recovered`。未修改 DSH 安装目录或核心源码。
 - 发布包 `.tgz` 不携带 `node_modules`；依赖由 DSH 包管理器按 `package.json` 安装。已在当前 profile 实测：先移除本地目录链接，再用 `.tgz` 安装，管理器返回 `application: applied`，profile 依赖记录为 tarball 路径，Host 配置条目再次为 `schema`，Client 槽位与设置页重新 active。
 - 也已实测在 DSH 的「添加插件」输入框对应流程中输入 GitHub 仓库地址：`https://github.com/wxnlP/dsh-work-narrator`。安装规格被识别为 Git 源，移除现装插件后重新安装返回 `application: applied`，profile 依赖记录为 `github:wxnlP/dsh-work-narrator`，配置条目与 Client 槽位恢复 active。
-- 1.1.0 侧边栏迁移包、1.1.1 自动折叠修复包、1.1.2 极简状态条包、1.1.3 状态条修订包都已在当前 profile 安装并返回 `application: applied`；重新打开提示词章节，Host 配置条目为 `schema`。最终发布前后再次通过 GitHub 仓库地址验证更新路径。
+- 1.1.0 侧边栏迁移包、1.1.1 自动折叠修复包、1.1.2 极简状态条包、1.1.3 状态条修订包、1.1.4 工具动作修复包都已在当前 profile 安装并返回 `application: applied`；重新打开提示词章节，Host 配置条目为 `schema`。最终发布前后再次通过 GitHub 仓库地址验证更新路径。
 
 ### 2.3 客户端槽位
 
@@ -167,6 +167,12 @@ node --test test/*.test.mjs
 - 最终底部状态条包含：状态点、「工作旁白」、分隔符、最新进展、等待/本轮用时、右侧侧边栏图标；阶段文字仅存在于右侧边栏和按钮的 `aria-label` 中。
 - 组件测试更新为：状态条文本为「工作旁白·读取文件距上次进展 2:05」，保留 `.wn-sep`、`.wn-text`、`.wn-time`，不渲染 `.wn-phase`；右侧边栏详情测试保持不变。
 - 预览 SVG、README、USAGE、LIMITATIONS、插件详情页插图说明和设置提示同步更新。
+
+## 4.6 1.1.4 状态条只显示工具动作
+
+- 用户反馈状态条中间再次出现长文字：最终助手回复被当作“最新进展”显示在状态条中。根因是紧凑状态条选择逻辑优先取了最新 `assistant` 条目并展示其正文。
+- 1.1.4 的紧凑状态条只选择当前轮次的 `tool` 条目（工具动作名称），不再读取、展示助手回复正文；没有工具时回退到轮次开始/结束等短状态，终端错误仍显示错误摘要。助手回复、阶段和详细进展继续保留在右侧边栏历史中。
+- 新增回归测试：构造“工具动作后出现一段助手公开回复”的会话，断言状态条文本仍为「工作旁白·读取文件距上次进展 0:01」，且不包含助手回复正文。测试总数更新为 39。
 
 ## 5. 未验证与限制
 
